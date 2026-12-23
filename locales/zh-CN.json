@@ -2196,5 +2196,9 @@
   "Officer": "警员",
   "AMBULANCE ON SCENE": "救护车已到现场",
   "AMBULANCE EN ROUTE": "救护车在路上",
-  "AMBULANCE DONE": "救护车已完成"
+  "AMBULANCE DONE": "救护车已完成",
+  "{1}. Permis : {2}. Aucun antecedent.": "{1}。驾照：{2}。无犯罪记录。",
+  "{1}. Permis : {2}. Antecedents : {3}.": "{1}。驾照：{2}。犯罪记录：{3}。",
+  "{1}: sur place.": "{1}：已到现场。",
+  "{1}: je securise la voie.": "{1}：正在封锁车道。"
 }

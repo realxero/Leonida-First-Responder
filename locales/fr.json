@@ -2196,5 +2196,9 @@
   "Officer": "Agent",
   "AMBULANCE ON SCENE": "AMBULANCE SUR PLACE",
   "AMBULANCE EN ROUTE": "AMBULANCE EN ROUTE",
-  "AMBULANCE DONE": "SOINS TERMINÉS"
+  "AMBULANCE DONE": "SOINS TERMINÉS",
+  "{1}. Permis : {2}. Aucun antecedent.": "{1}. Permis : {2}. Aucun antecedent.",
+  "{1}. Permis : {2}. Antecedents : {3}.": "{1}. Permis : {2}. Antecedents : {3}.",
+  "{1}: sur place.": "{1}: sur place.",
+  "{1}: je securise la voie.": "{1}: je securise la voie."
 }

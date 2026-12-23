@@ -2196,5 +2196,9 @@
   "Officer": "Agente",
   "AMBULANCE ON SCENE": "AMBULANCIA EN EL LUGAR",
   "AMBULANCE EN ROUTE": "AMBULANCIA EN CAMINO",
-  "AMBULANCE DONE": "ATENCIÓN TERMINADA"
+  "AMBULANCE DONE": "ATENCIÓN TERMINADA",
+  "{1}. Permis : {2}. Aucun antecedent.": "{1}. Licencia: {2}. Sin antecedentes.",
+  "{1}. Permis : {2}. Antecedents : {3}.": "{1}. Licencia: {2}. Antecedentes: {3}.",
+  "{1}: sur place.": "{1}: en el lugar.",
+  "{1}: je securise la voie.": "{1}: aseguro el carril."
 }

@@ -53,6 +53,9 @@ end
 
 local function exact(text: string): string?
     local value = catalog.exact[string.lower(text)]
+    -- Already in this language, only in other capitals ("Drug test" vs a "drug test" entry): keep it as it is.
+    -- Text can be translated twice (a row, then the panel that draws it).
+    if value ~= nil and string.lower(value) == string.lower(text) then return text end
     if value ~= nil and text == string.upper(text) and text ~= string.lower(text) then
         return upper(value)
     end

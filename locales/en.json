@@ -575,8 +575,8 @@
   "EVENEMENT DE CIRCULATION": "TRAFFIC EVENT",
   "EXPERIENCE": "EXPERIENCE",
   "EXPIRE": "EXPIRED",
-  "EXPIRE LE ": "EXPIRED ON ",
-  "EXPIRE LE {1}": "EXPIRED ON {1}",
+  "EXPIRE LE ": "EXP. ",
+  "EXPIRE LE {1}": "EXP. {1}",
   "EXPIREE": "EXPIRED",
   "Echange de tirs a la station-service": "Gas station shootout",
   "Echap": "Esc",
@@ -2196,5 +2196,9 @@
   "Officer": "Officer",
   "AMBULANCE ON SCENE": "AMBULANCE ON SCENE",
   "AMBULANCE EN ROUTE": "AMBULANCE EN ROUTE",
-  "AMBULANCE DONE": "AMBULANCE DONE"
+  "AMBULANCE DONE": "AMBULANCE DONE",
+  "{1}. Permis : {2}. Aucun antecedent.": "{1}. License: {2}. No priors.",
+  "{1}. Permis : {2}. Antecedents : {3}.": "{1}. License: {2}. Priors: {3}.",
+  "{1}: sur place.": "{1}: on scene.",
+  "{1}: je securise la voie.": "{1}: securing the lane."
 }

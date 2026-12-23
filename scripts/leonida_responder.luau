@@ -594,7 +594,8 @@ local function add_xp(amount: number, why: string)
     local cash = if V.earn ~= nil then V.earn(amount) else 0
     local money = if cash > 0 then string.format("  ·  +$%d", cash)
         elseif cash < 0 then string.format("  ·  -$%d", -cash) else ""
-    hint("PATROUILLE", string.format("%s%d XP%s : %s", sign, amount, money, why), 6)
+    -- the reason in the player's language first: the whole line, with its numbers, is not in the catalog
+    hint("PATROUILLE", string.format("%s%d XP%s : %s", sign, amount, money, V.locale.text(why)), 6)
     if V.note ~= nil then
         V.note("xp", amount, cash)
     end

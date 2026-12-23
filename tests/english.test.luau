@@ -20,3 +20,15 @@ T.test("english: capitals, amounts, nested items and prompt updates", function()
     T.truthy(string.find(court, "Dropped for lack of evidence", 1, true) ~= nil)
     T.truthy(string.find(court, "pas de", 1, true) == nil)
 end)
+
+-- From the vise.log of the first English session (2026-12-22).
+T.test("english: license lines, XP reasons, double translation", function()
+    local L = require("leonida_responder/langues/locale")
+    T.truthy(L.select("en"))
+    T.equal(L.text("Tammy Ortega. Permis : SUSPENDU. Aucun antecedent."), "Tammy Ortega. License: SUSPENDED. No priors.")
+    T.equal(L.text("Tammy Rourke. Permis : VALIDE. Antecedents : 3."), "Tammy Rourke. License: VALID. Priors: 3.")
+    -- a row translated once, then again by the panel that draws it, keeps its capital
+    T.equal(L.text(L.text("Test de depistage")), "Drug test")
+    T.equal(L.text("witnessed speed, la voiture s'est arretee"), "witnessed speed, the car stopped")
+    T.equal(L.text("NOOSE: sur place."), "NOOSE: on scene.")
+end)
