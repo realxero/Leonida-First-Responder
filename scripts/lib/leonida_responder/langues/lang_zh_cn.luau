@@ -2022,6 +2022,7 @@ return {
             { "^Antecedents : (.-)$", "Antecedents : ", "犯罪记录:{1}" },
             { "^Arrestations (.-) Citations (.-) Poursuites (.-)$", "Arrestations ", "逮捕 {1}  罚单 {2}  追捕 {3}" },
             { "^Assurance : (.-)$", "Assurance : ", "保险:{1}" },
+            { "^Affecte a : (.-)%.$", "Affecte a : ", "Assigned to: {1}." },
             { "^APPEL  (.-)$", "APPEL  ", "警情  {1}" },
         },
         ["B"] = {

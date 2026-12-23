@@ -2309,5 +2309,6 @@
   "Signalement : {1}.": "Flags: {1}.",
   "Aucun signalement.": "No flags.",
   "SIGNALEMENT": "FLAGS",
-  "Mandat d'arret actif.": "Active arrest warrant."
+  "Mandat d'arret actif.": "Active arrest warrant.",
+  "Affecte a : {1}.": "Assigned to: {1}."
 }

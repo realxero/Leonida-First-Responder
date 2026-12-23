@@ -7,6 +7,15 @@ Le mod s'appelait « Leonida Patrol FR » jusqu'à la version FR.3.35. Les ancie
 Things marked *(experimental)* use game functions that are not fully verified
 yet: if something misbehaves, please open an issue with your `vise.log`.
 
+## Leonida First Responder (unreleased)
+
+Phase 1 of the build plan: the core loop opened up to other modders.
+
+- Callout API: callout packs add calls, agencies and stations through `vise.exports`, and hear duty, calls, arrests and bookings through `vise.events`. Guide: [CALLOUT-API.md](CALLOUT-API.md).
+- Example callout pack with three calls built on the API alone: package theft, bail jumper, loud party.
+- Agencies, stations and impound lots now live in one data file (`scripts/lib/leonida_responder/data/agencies.luau`). Going on duty assigns you to the nearest station's agency, and you wear its uniform unless you picked one in the locker.
+- Earlier in this version: coroner, spike-strip and helicopter fixes, pursuit tactics, license close-up, impound and booking with an arrest report, four new callouts (domestic, fight, burglary, vandalism), and the on-board computer (MDT).
+
 ## FR 1.1.12-fr.3.38
 
 - Moins de saccades : la carrière et les réglages s'enregistrent maintenant une valeur à la fois. Une prise de service, une faute ou la fin d'une intervention pouvait déclencher une dizaine d'écritures dans la même image.

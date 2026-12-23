@@ -449,21 +449,15 @@ end
 -- kind is "police" (city police station, blue shield) or "sheriff" (county
 -- sheriff's department, gold star badge)
 -- builtin is the id of a station that ships with the mod (nil for your own)
-type Station = { x: number, y: number, z: number, kind: string, builtin: string?, name: string?, label: number? }
+type Station = { x: number, y: number, z: number, kind: string, builtin: string?, name: string?, label: number?, agency: string? }
 
 C.MAX_STATIONS = 32
 C.SAME_SPOT_M = 40 -- two stations closer than this are the same station
 
--- Stations that come with the mod, so every player has them from the start.
--- Coordinates were taken in game (build 1.0.2.1) with "Add ... station here".
-C.BUILTIN_STATIONS = {
-    -- Key Lento Police Dept., at the entrance arcade
-    { builtin = "key_lento_pd", kind = "police", x = -2770.49, y = -6238.07, z = 3.83 },
-    { builtin = "coast_guard_southwind", name = "Southwind National Coast Guard", label = 0x6D169DCE, kind = "police", x = -6233.28, y = -6804.36, z = 3.03 },
-    { builtin = "watson_bay_pd", name = "Watson Bay Police Department", label = 0x293960CF, kind = "police", x = -4980.97, y = -3367.13, z = 4.10 },
-    { builtin = "mariana_county_so", name = "Mariana County Sheriff's Department", label = 0x0BFA5526, kind = "sheriff", x = -3979.07, y = -2426.96, z = 26.52 },
-    { builtin = "hamlet_pd", kind = "police", x = -2662.40, y = -3541.31, z = 10.45 },
-}
+-- Agencies, the stations that come with the mod and the impound lots: lib/leonida_responder/data/agencies.luau
+local AGENCY_DATA = require("leonida_responder/data/agencies")
+C.AGENCIES = AGENCY_DATA.agencies
+C.BUILTIN_STATIONS = AGENCY_DATA.stations
 
 local function as_station(v: any, kind: string?): Station?
     if type(v) == "table" and type(v.x) == "number" and type(v.y) == "number" and type(v.z) == "number" then
@@ -498,7 +492,8 @@ local function load_stations(): { Station }
     local list: { Station } = {}
     for _, b in C.BUILTIN_STATIONS do
         if not hidden_builtins[b.builtin :: string] then
-            table.insert(list, { x = b.x, y = b.y, z = b.z, kind = b.kind, builtin = b.builtin, name = b.name, label = b.label })
+            table.insert(list, { x = b.x, y = b.y, z = b.z, kind = b.kind, builtin = b.builtin, name = b.name, label = b.label,
+                agency = b.agency })
         end
     end
     local own: { Station } = {}
@@ -823,19 +818,7 @@ C.STATION_BLIP_SCALE = 1.6 -- bigger than the game's own markers, so ours stand 
 -- as "Key Lento Police Department". Places, label hashes and coordinates come
 -- from VISE's world POI catalog (plugins/vise-menu/src/world_poi_catalog.hpp).
 -- `full` replaces "<place> Police/Sheriff's Department" where that reads wrong.
-C.IMPOUNDS = {
-    { place = "Ambrosia", label = 0x6D169DCE, x = -2888.3, y = 4299.7 },
-    { place = "Capri", label = 0x293960CF, x = -7095.4, y = 248.7 },
-    { place = "Hamlet", label = 0x1A2BB80F, x = -2678.0, y = -3583.6 },
-    { place = "Key Lento", label = 0x89928CB0, x = -2779.9, y = -6201.7 },
-    { place = "Leonard County", label = 0x49D69AD9, x = 146.1, y = 4096.9 },
-    { place = "Leonida", label = 0xD3BDF462, x = -2546.4, y = 7919.4, full = "Leonida Highway Patrol" },
-    { place = "Port Gellhorn", label = 0xBBCE07EB, x = -6246.4, y = 3168.4 },
-    { place = "Vice Beach", label = 0x0BFA5526, x = 1344.9, y = 2573.6 },
-    { place = "Vice Beach", label = 0x1765E4E1, x = 1464.0, y = 381.6 },
-    { place = "Vice City", label = 0x6F84BD46, x = -1253.7, y = -1382.9 },
-    { place = "Vice-Dale", label = 0x1AFC6C9A, x = -743.0, y = 719.2 },
-}
+C.IMPOUNDS = AGENCY_DATA.impounds
 C.IMPOUND_MATCH_M = 600 -- a station takes the name of an impound this close
 
 local function department(kind: string): string
@@ -1749,6 +1732,20 @@ require("leonida_responder/carriere/career")({ C = C, V = V, log = log, hint = h
 -- Impound judgement and the arrest report at booking: lib/leonida_responder/carriere/booking.luau
 require("leonida_responder/carriere/booking")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp })
 
+-- The public callout API for callout packs (vise.exports / vise.events): lib/leonida_responder/technique/api.luau
+require("leonida_responder/technique/api")({ C = C, V = V, log = log, hint = hint,
+    busy_kind = function(): any
+        if stop ~= nil then return stop.kind end
+        for _, b in { V.respond, V.scene, V.shootout, V.search, V.sp } do
+            if b ~= nil and b.kind ~= nil then return b.kind end
+        end
+        return nil
+    end,
+    status = function(): any
+        return { on_duty = on_duty, busy = stop ~= nil or V.respond ~= nil or V.scene ~= nil or V.shootout ~= nil,
+            prisoners = #prisoners, xp = xp, rank = (rank_of(xp)) }
+    end })
+
 local function begin_stop(kind: any, veh: string, drv: string, stage: string)
     local blip = follow_blip(veh, C.COLOR_RED, "suspect")
     stop = {
@@ -2251,6 +2248,44 @@ require("leonida_responder/carriere/modify")({ C = C, V = V, log = log, hint = h
 require("leonida_responder/carriere/uniform")({ C = C, V = V, log = log, call = call, pos = pos, dist_between = dist_between, vehicle_of = vehicle_of, is_dead = is_dead, is_cop_quiet = is_cop_quiet, hint = hint, find_officer = find_officer, on_duty = function() return on_duty end })
 
 
+-- the agency of a station: its own, else one made from its name and kind (a station you placed yourself)
+function V.agency_of(s: Station?): any
+    if s == nil then return nil end
+    if s.agency ~= nil then
+        for _, a in C.AGENCIES do
+            if a.id == s.agency then return a end
+        end
+    end
+    local name = station_name(s)
+    return { id = "own", name = name, short = if s.kind == "sheriff" then "SO" else "PD", kind = s.kind, uniforms = {} }
+end
+
+-- going on duty: the agency of the nearest station; its uniform is worn unless you picked one in the locker
+local function take_agency(me: string)
+    local x, y = pos(me)
+    local best, best_d = nil, math.huge
+    if x ~= nil then
+        for _, s in stations do
+            local d = ((x :: number) - s.x) ^ 2 + ((y :: number) - s.y) ^ 2
+            if d < best_d then best, best_d = s, d end
+        end
+    end
+    local a = V.agency_of(best)
+    V.agency = a
+    if a == nil then return end
+    V.store.set("agency", a.id)
+    log("agency: " .. a.name)
+    hint("SERVICE", "Affecte a : " .. a.name .. ".", 5)
+    if V.duty_mode ~= "swat" and V.store.get("uniform_pick") == nil and C.UNIFORMS ~= nil and a.uniforms ~= nil and a.uniforms[1] ~= nil then
+        for i, u in C.UNIFORMS do
+            if u.name == a.uniforms[1] then
+                V.uniform_pick = i -- not saved: the locker choice stays yours
+                break
+            end
+        end
+    end
+end
+
 local function set_duty(me: string, on: boolean)
     if on then V.leave_station_protection(me) end
     if not on and V.yield_release_all ~= nil then
@@ -2267,6 +2302,7 @@ local function set_duty(me: string, on: boolean)
         V.store.set("duty_max_wanted", saved_max_wanted)
     end
     on_duty = on
+    if on then take_agency(me) end
     V.radio_hold_dispatch = false
     V.store.set("on_duty_saved", on)
     V.store.set("duty_mode", if on then V.duty_mode else "patrol")
@@ -3099,6 +3135,7 @@ local function update_dispatch(dt: number)
         V.offer_place = place
         V.dispatch_rotation.record(kind, place)
         log("dispatch rotation: " .. kind.id .. " at " .. (if place ~= nil then place.name else "local"))
+        V.api_offered(kind)
         local kind_clip = V.voice_pick("kind_" .. offer.id, 1 + #(offer.more or {}))
         local variant = tonumber(string.match(kind_clip, "%d+$")) or 1
         local brief = if variant == 1 then offer.brief else offer.more[variant - 1]
@@ -3511,7 +3548,14 @@ V.ui_go = nil :: number? -- set by the main tick, taken by the UI kit tick
 V.ui_missed = 0
 MT.install() -- measurement only: wraps the functions above, once
 V.tick_body = function(dt: number)
+    if V.stations_dirty then -- a callout pack added stations (technique/api.luau)
+        V.stations_dirty = false
+        stations = load_stations()
+        set_station_labels()
+        refresh_station_blips()
+    end
     V.update_face_cam(dt)
+    V.api_tick(dt)
     MT.lap() -- measurement only: MT.lap(name) books the time since the last lap under that name
     local step = if dt > 0 and dt < 0.5 then dt else (1 / 60)
     clock_s += step

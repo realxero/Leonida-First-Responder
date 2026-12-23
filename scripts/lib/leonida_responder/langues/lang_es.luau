@@ -2022,6 +2022,7 @@ return {
             { "^Antecedents : (.-)$", "Antecedents : ", "Antecedentes: {1}" },
             { "^Arrestations (.-) Citations (.-) Poursuites (.-)$", "Arrestations ", "Arrestos {1}  Multas {2}  Persecuciones {3}" },
             { "^Assurance : (.-)$", "Assurance : ", "Seguro: {1}" },
+            { "^Affecte a : (.-)%.$", "Affecte a : ", "Asignado a: {1}." },
             { "^APPEL  (.-)$", "APPEL  ", "LLAMA A {1}" },
         },
         ["B"] = {

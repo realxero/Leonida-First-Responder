@@ -141,6 +141,10 @@ English is the default. Spanish, French and Simplified Chinese are also availabl
 
 To add a language, see the [translation catalogs](locales/README.md).
 
+## Callout packs
+
+Anyone can add calls, agencies and stations with a callout pack: one `.luau` script placed next to `leonida_responder.luau` that talks to the mod through its public API. The mod ships with an example pack (`leonida_responder_pack_example.luau`) that adds three calls. See the [callout API guide](CALLOUT-API.md).
+
 ## Help and bug reports
 
 - [Releases](https://github.com/realxero/Leonida-First-Responder/releases)

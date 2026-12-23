@@ -2309,5 +2309,6 @@
   "Signalement : {1}.": "Alertas: {1}.",
   "Aucun signalement.": "Sin alertas.",
   "SIGNALEMENT": "ALERTAS",
-  "Mandat d'arret actif.": "Orden de arresto activa."
+  "Mandat d'arret actif.": "Orden de arresto activa.",
+  "Affecte a : {1}.": "Asignado a: {1}."
 }
