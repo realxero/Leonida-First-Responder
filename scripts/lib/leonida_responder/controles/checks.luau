@@ -72,8 +72,28 @@ return function(M: any)
         return d
     end
 
+    -- what the officer noticed walking up (suspects/traffic.luau and foot.luau roll it), told once per stop
+    function V.observations(r: any): string?
+        if r.obs_told then return nil end
+        r.obs_told = true
+        local seen = {}
+        if r.no_seatbelt then table.insert(seen, "pas de ceinture") end
+        if r.phone then table.insert(seen, "telephone a la main") end
+        if r.tint then table.insert(seen, "vitres tres teintees") end
+        if r.broken_light then table.insert(seen, "un feu ne marche pas") end
+        if r.jaywalk then table.insert(seen, "a traverse hors des passages") end
+        if r.litter then table.insert(seen, "a jete un dechet par terre") end
+        if #seen == 0 then return nil end
+        if V.locale ~= nil then -- each item in the player's language: a list inside a template is not split
+            for i, s in seen do seen[i] = V.locale.text(s) end
+        end
+        return "Vous avez remarque : " .. table.concat(seen, ", ") .. "."
+    end
+
     -- ped: the person handing over the license (the view cuts to their face: affichage/facecam.luau)
     function V.show_license(r: Record, ped: string?)
+        local seen = V.observations(r)
+        if seen ~= nil then hint("OBSERVATION", seen, 8) end
         if ped ~= nil and V.face_cam ~= nil then V.face_cam(ped, V.tick_me) end
         local d = V.doc_data(r)
         local first, last = string.match(r.name, "^(%S+)%s+(.+)$")

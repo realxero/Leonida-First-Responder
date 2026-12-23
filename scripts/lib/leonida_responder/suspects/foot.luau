@@ -53,6 +53,20 @@ return function(M: any)
             end },
         { text = "Flaner", fine = 75, proof = nil,
             applies = function(r: Record, _kind: any): boolean return r.crime == "suspicious" end },
+        { text = "Traverser hors des passages pietons", fine = 50, proof = nil,
+            applies = function(r: Record, _kind: any): boolean return (r :: any).jaywalk == true end },
+        { text = "Jeter des dechets sur la voie publique", fine = 100, proof = nil,
+            applies = function(r: Record, _kind: any): boolean return (r :: any).litter == true end },
+        { text = "Tapage", fine = 150, proof = nil,
+            applies = function(r: Record, kind: any): boolean
+                return kind.id == "loud_party" or kind.id == "example:loud_party" or kind.id == "fight" or kind.id == "amb_fight"
+            end },
+        { text = "Degradation de biens", fine = 500, proof = nil,
+            applies = function(r: Record, kind: any): boolean return kind.id == "vandalism" end },
+        { text = "Intrusion sur une propriete privee", fine = 250, proof = nil,
+            applies = function(r: Record, kind: any): boolean return kind.id == "trespass" or kind.id == "burglary" end },
+        { text = "Fuite devant un agent", fine = 300, proof = nil,
+            applies = function(r: Record, _kind: any): boolean return r.evaded == true end },
     }
 
     -- crimes on foot that justify an arrest (theft goods count through carry.arrest)
@@ -63,6 +77,9 @@ return function(M: any)
     -- fill the record with what the call says happened
     function V.foot_record(r: Record, kind: any)
         r.crime = kind.crime
+        local o: any = r
+        o.no_seatbelt, o.phone, o.tint, o.broken_light = false, false, false, false -- nobody is in a car
+        o.jaywalk, o.litter = rand() < 0.15, rand() < 0.08 -- seen as you walk up
         r.dui = false -- nobody is driving: alcohol counts as public intoxication only
         r.stolen = false
         local item = kind.carry_item

@@ -1,0 +1,10 @@
+local T = require("vise_test")
+
+T.test("tickets: the new reasons, and what you notice at the window, in English", function()
+    local L = require("leonida_responder/langues/locale")
+    T.truthy(L.select("en"))
+    T.equal(L.text("Telephone au volant ($150)"), "Using a phone while driving ($150)")
+    T.equal(L.text("Traverser hors des passages pietons"), "Jaywalking")
+    T.equal(L.text("Vous avez remarque : no seatbelt, phone in hand."), "You noticed: no seatbelt, phone in hand.")
+    T.equal(L.text("pas de ceinture"), "no seatbelt")
+end)

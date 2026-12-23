@@ -448,6 +448,8 @@ return function(M: any): any
             plate_run = false,
             breath_tested = false,
             frisked = false,
+            -- what the officer can see at the window (told at the ID check: controles/checks.luau V.observations)
+            no_seatbelt = rand() < 0.15, phone = rand() < 0.10, tint = rand() < 0.08, broken_light = rand() < 0.07,
         }
         if type(kind.record) == "table" then -- fixed fields from the call (lib/leonida_responder/missions/calls.luau)
             for k, v in kind.record do
@@ -495,6 +497,28 @@ return function(M: any): any
             applies = function(r: any, kind: any): boolean return r.dui end },
         { text = "Conduite sous l'emprise de drogues", fine = 1000, proof = "drug_tested",
             applies = function(r: any, kind: any): boolean return r.drugs == true end },
+        -- seen at the window (records get these at random; the ID check says what you notice)
+        { text = "Ceinture de securite non bouclee", fine = 75, proof = nil,
+            applies = function(r: any, kind: any): boolean return r.no_seatbelt == true end },
+        { text = "Telephone au volant", fine = 150, proof = nil,
+            applies = function(r: any, kind: any): boolean return r.phone == true end },
+        { text = "Vitres trop teintees", fine = 100, proof = nil,
+            applies = function(r: any, kind: any): boolean return r.tint == true end },
+        { text = "Feu defectueux", fine = 60, proof = nil,
+            applies = function(r: any, kind: any): boolean return r.broken_light == true end },
+        -- what the call or a witnessed event was about
+        { text = "Delit de fuite apres un accident", fine = 500, proof = nil,
+            applies = function(r: any, kind: any): boolean return kind.id == "hitrun" end },
+        { text = "Course de rue", fine = 800, proof = nil,
+            applies = function(r: any, kind: any): boolean return kind.id == "racing" end },
+        { text = "Conduite a contresens", fine = 400, proof = nil,
+            applies = function(r: any, kind: any): boolean return kind.id == "wrongway" end },
+        { text = "Vol de carburant", fine = 300, proof = nil,
+            applies = function(r: any, kind: any): boolean return kind.id == "driveoff" end },
+        { text = "Refus d'obtemperer", fine = 750, proof = nil,
+            applies = function(r: any, kind: any): boolean return r.evaded == true end },
+        { text = "Distance de securite non respectee", fine = 120, proof = nil,
+            applies = function(r: any, kind: any): boolean return r.event_kind == "reckless" or kind.id == "roadrage" end },
     }
 
     local function citation_justified(r: any, kind: any): boolean

@@ -46,7 +46,7 @@ return function(M: any)
         if r ~= nil then
             log("records: " .. r.name .. " met again")
             -- what this stop proves is checked again; who they are and what they did stays
-            for _, f in { "checked", "searched", "plate_run", "breath_tested", "drug_tested", "frisked" } do r[f] = false end
+            for _, f in { "checked", "searched", "plate_run", "breath_tested", "drug_tested", "frisked", "obs_told" } do r[f] = false end
         end
         return r
     end
