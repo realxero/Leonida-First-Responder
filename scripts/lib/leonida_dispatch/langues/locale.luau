@@ -6,7 +6,7 @@ L.languages = require("leonida_dispatch/langues/languages")
 local catalog: any = { exact = {}, prefixes = {}, suffixes = {}, fragments = {} }
 local cache: { [string]: string } = {}
 local count = 0
-local active = "fr"
+local active = "en"
 local font, kit_draw = nil, nil
 local character_cache, character_count = {}, 0
 
@@ -27,7 +27,7 @@ local function load_language(id: string): boolean
 end
 
 local saved = vise.storage.get("language")
-if type(saved) ~= "string" or not load_language(saved) then load_language("fr") end
+if type(saved) ~= "string" or not load_language(saved) then load_language("en") end
 
 function L.current(): string return active end
 

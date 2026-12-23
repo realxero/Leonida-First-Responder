@@ -58,7 +58,7 @@ static class LauncherLocale
                     }
         }
         catch { }
-        return "fr";
+        return "en";
     }
     static Dictionary<string, Dictionary<string, string>> ReadCatalogs()
     {
@@ -1737,7 +1737,7 @@ class MainForm : Form
             {
                 CfgSet("game_folder", target);
                 // Existing saves keep their selected game language during updates.
-                if (LauncherLocale.Current != "fr")
+                if (LauncherLocale.Current != "en")
                 {
                     string dataPath = Path.Combine(target, "scripts", ".data", "leonida_dispatch.json");
                     var store = StoreFile.Load(dataPath);

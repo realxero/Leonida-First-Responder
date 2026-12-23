@@ -284,7 +284,7 @@ return function(M: any)
     end
 
     local function layout(p: any): any
-        local language = if V.locale ~= nil then V.locale.current() else "fr"
+        local language = if V.locale ~= nil then V.locale.current() else "en"
         local old = p.display
         if old ~= nil and old.rows == p.rows and old.sel == p.sel and old.notice == p.notice
             and old.language == language and old.capture == p.capture and old.offer == p.state.offer then
