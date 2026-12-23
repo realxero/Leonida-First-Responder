@@ -174,6 +174,7 @@ return function(M: any)
             V.mind_new(s, V.foot_flee_will(s.record)) -- otherwise stress decides (lib/leonida_responder/suspects/mind.luau)
         end
         hint(string.upper(kind.title), "Suspect marque en rouge. Approchez-vous d'eux a pied.", 7)
+        if kind.other_party and V.party_begin ~= nil then V.party_begin(s, me, kind) end -- suspects/other_party.luau
     end
 
     function V.find_foot_suspect(me: string, kind: any, place: any?): boolean
@@ -327,6 +328,7 @@ return function(M: any)
     end
 
     function V.update_foot_stop(s: Stop, me: string, dt: number, d: number)
+        if (s :: any).party ~= nil then V.party_tick(s, me, dt) end
         local bolt = false
         if s.stage == "locate" then
             if s.foot_flee and d <= C.FOOT_FLEE_START_M then

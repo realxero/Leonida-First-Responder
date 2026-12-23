@@ -1215,6 +1215,7 @@ local function clear_stop(release: boolean)
     if release and s.cuffed then
         V.uncuff_ped(s.driver)
     end
+    if V.party_end ~= nil then V.party_end(s) end -- the other person of a fight or domestic call
     if release and s.foot then
         V.release_foot(s)
     elseif release then
@@ -2158,6 +2159,12 @@ require("leonida_responder/suspects/foot")({ C = C, V = V, GameUI = GameUI, log 
     finish_with_release = finish_with_release, add_xp = add_xp, speed = speed,
     stop = function() return stop end, prisoners = function() return prisoners end })
 
+-- The other person in a fight or a domestic call: lib/leonida_responder/suspects/other_party.luau
+require("leonida_responder/suspects/other_party")({ C = C, V = V, log = log, hint = hint, pick = pick, call = call, valid = valid,
+    is_dead = is_dead, vehicle_of = vehicle_of, dist_between = dist_between, is_cop_quiet = is_cop_quiet, add_xp = add_xp,
+    follow_blip = follow_blip, remove_blip = remove_blip, handle_buf = handle_buf,
+    prisoners = function() return prisoners end })
+
 -- Own suspects: lib/leonida_responder/suspects/suspect.luau (car_spot fix 2026-12-17; street level for people, officer cap logged)
 require("leonida_responder/suspects/suspect")({ C = C, V = V, log = log, call = call, pos = pos, valid = valid, vehicle_of = vehicle_of,
     driver_of = driver_of, dist_between = dist_between, is_dead = is_dead, rand = rand, pick = pick,
@@ -2955,7 +2962,7 @@ local function update_prisoners(me: string, dt: number)
                     log(string.format("prisoner %s at the door, %.0f m from the station point after %.0f s", p.name, to_door, p.timer))
                     -- mugshot first: the face close-up, then the booking and its report (carriere/booking.luau)
                     p.stage, p.timer = "mugshot", 0
-                    call("TASK::CLEAR_PED_TASKS", "h->", p.ped)
+                    call("TASK::CLEAR_PED_TASKS", "h,b->", p.ped, false)
                     V.face_cam(p.ped, me)
                     hint("ECROU", "Photo d'identite judiciaire de " .. p.name .. ".", 3)
                 elseif my_car ~= nil and not near_station(me) then

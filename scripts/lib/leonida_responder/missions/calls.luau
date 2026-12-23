@@ -29,6 +29,9 @@
 --   drunk         the person has been drinking (like dui, without the car)
 --   carry_item    { text, arrest, theft, chance }: what a frisk finds
 --   arrest_chance chance the crime alone justifies an arrest (e.g. threats)
+--   other_party   a second person near the suspect gives a statement (lib/leonida_responder/suspects/other_party.luau)
+--   fight         the two fight until the officer arrives
+--   party_title, party_says  { guilty = {..}, clean = {..} }: what they say, by whether the suspect can be arrested
 local calls = {
     {
         id = "traffic", title = "Infraction au code de la route", weight = 3,
@@ -282,6 +285,49 @@ local calls = {
         places = { "auto", "shop", "bank" }, crime = "disturbance", arrest_chance = 0.25,
         moods = { stall = 0.4 }, warrant = 0.1, contraband = 0.1,
     },
+    {
+        id = "domestic", title = "Violence conjugale", weight = 1.3, night = 1.6,
+        on_foot = true, crime = "disturbance", arrest_chance = 0.55, other_party = true, far = false,
+        brief = "Un voisin signale des cris et une dispute violente entre deux personnes pres de chez vous.",
+        moods = { stall = 0.5, flee_late = 0.1 }, warrant = 0.15, contraband = 0.1,
+        party_title = "VICTIME",
+        party_says = {
+            guilty = { "Il m'a frappee quand j'ai voulu partir. Je veux porter plainte.",
+                "Elle m'a jete une bouteille dessus. Regardez mon bras.",
+                "Il m'a pousse contre la voiture et m'a pris mon telephone." },
+            clean = { "On s'est disputes, c'est tout. Personne n'a ete touche.",
+                "C'etait juste des cris, on se calmait deja. Je ne porte pas plainte." },
+        },
+    },
+    {
+        id = "fight", title = "Bagarre en cours", weight = 1.4, night = 1.8, day = 0.7,
+        on_foot = true, crime = "disturbance", arrest_chance = 0.6, other_party = true, fight = true,
+        brief = "Deux personnes se battent sur la voie publique.",
+        places = { "bar", "gas", "shop" }, moods = { stall = 0.4, flee_early = 0.15 }, warrant = 0.15, contraband = 0.15,
+        party_title = "AUTRE PARTIE",
+        party_says = {
+            guilty = { "Il m'a frappe le premier, sans raison. Je veux porter plainte.",
+                "Elle m'est tombee dessus a la sortie. Tout le monde l'a vue." },
+            clean = { "On s'est bouscules, ca va. Je ne porte pas plainte.",
+                "C'etait une bagarre entre nous deux, on est quittes." },
+        },
+    },
+    {
+        id = "burglary", title = "Cambriolage", weight = 1.2, night = 2, day = 0.6,
+        on_foot = true, crime = "theft",
+        brief = "Une alarme s'est declenchee et un temoin voit quelqu'un sortir par une fenetre.",
+        places = { "shop", "auto", "bank" }, require_place = true,
+        moods = { stall = 0.3, flee_early = 0.25 }, warrant = 0.25, contraband = 0.2,
+        carry_item = { text = "un pied-de-biche et des bijoux voles", arrest = true, theft = true, chance = 0.75 },
+        twists = { { chance = 0.35, text = "Mise a jour : le proprietaire confirme qu'il manque de l'argent et des bijoux.", record = { crime_arrest = true } } },
+    },
+    {
+        id = "vandalism", title = "Degradations", weight = 1.1, night = 1.7,
+        on_foot = true, crime = "disturbance", arrest_chance = 0.5,
+        brief = "Quelqu'un tague des facades et casse des vitres.",
+        places = { "shop", "gas", "auto" }, moods = { stall = 0.4, flee_early = 0.2 }, warrant = 0.1, contraband = 0.1,
+        carry_item = { text = "des bombes de peinture et un marteau", arrest = false, chance = 0.7 },
+    },
 }
 
 local variants = {
@@ -307,6 +353,10 @@ local variants = {
     weapon = { "Des temoins ont apercu une personne munie d'une arme.", "Individu arme dans le secteur. Intervention prioritaire." },
     dealing = { "Activite de trafic de stupefiants signalee.", "Un temoin signale un echange de produits suspects." },
     trespass = { "Un proprietaire signale une intrusion.", "Presence non autorisee sur une propriete privee." },
+    domestic = { "Dispute violente entre deux personnes signalee par un voisin.", "Un appelant entend des coups et des cris a cote." },
+    fight = { "Plusieurs temoins signalent une bagarre.", "Deux individus en viennent aux mains dans le secteur." },
+    burglary = { "Alarme d'intrusion declenchee dans le secteur.", "Un temoin signale un cambrioleur en train de fuir a pied." },
+    vandalism = { "Des degradations sont en cours sur des facades.", "Un commercant signale quelqu'un qui casse des vitres." },
 }
 for _, c in calls do
     c.more = variants[c.id] or { "Le central confirme le signalement. " .. c.brief, c.title .. ". Une unite est demandee." }
