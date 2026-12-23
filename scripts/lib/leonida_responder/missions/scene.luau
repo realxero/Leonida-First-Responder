@@ -345,7 +345,8 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
                 lights_on(u.car)
             end
             u.phase, u.t, u.log_t = "drive", 0, 0
-            log(string.format("scene: %s unit: driving to the scene (%s)", u.role, tostring(u.car)))
+            log(string.format("scene: %s unit: driving to the scene (car %s)", u.role,
+                if V.hex ~= nil and type(u.car) == "string" then V.hex(u.car) else tostring(u.car)))
             return
         end
         local tx, ty, tz = sc.x - sc.fx * 12, sc.y - sc.fy * 12, sc.z
@@ -375,8 +376,8 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
                 return
             end
             -- in game 2026-12-17: the car stood 40 s at 0 m/s on the far point; its ground is loaded now, and if it
-            -- still stands it starts again nearer
-            if u.role == "van" and cx ~= nil then
+            -- still stands it starts again nearer. Every unit since 2026-12-22 (a tow truck stood 40 s the same way).
+            if cx ~= nil then
                 local _, _, cz = pos(u.car)
                 call("STREAMING::REQUEST_COLLISION_AT_COORD", "v3->", cx, cy, cz)
                 u.stand = if M.speed(u.car) < 1 then (u.stand or 0) + dt else 0
@@ -389,7 +390,7 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
                     end
                     V.jump_to_far(u.car, nearer, me)
                     u.task_t = 99
-                    log(string.format("transport: standing %.0f m away, moved to a nearer road point", d))
+                    log(string.format("scene: %s unit: standing %.0f m away, moved to a nearer road point", u.role, d))
                 end
             end
             u.log_t = (u.log_t or 0) + dt
