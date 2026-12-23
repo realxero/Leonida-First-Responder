@@ -171,6 +171,10 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
             end
         end
         sc.towed = true
+        if sc.service and sc.rec ~= nil and V.judge_impound ~= nil then
+            V.judge_impound(sc.rec, sc.x, sc.y, sc.custody) -- impound reason, XP and the lot (carriere/booking.luau)
+            return
+        end
         hint("DISPATCH", if sc.service then "La voiture a ete remorquee." else "Les deux voitures ont ete remorquees.", 4)
     end
 
@@ -874,9 +878,11 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
             local st = M.stop()
             if st ~= nil and not st.foot and st.vehicle ~= nil and valid(st.vehicle) then
                 target = st.vehicle
+                V.tow_rec, V.tow_custody = st.record, st.cuffed == true
             elseif V.last_arrest_car ~= nil and valid(V.last_arrest_car) and driver_of(V.last_arrest_car) == nil
                 and dist_between(me, V.last_arrest_car) < 150 then
                 target = V.last_arrest_car
+                V.tow_rec, V.tow_custody = V.last_arrest_rec, true
             end
             if target == nil then
                 log("service: tow refused, no pulled-over or arrested driver's car")
@@ -898,6 +904,7 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
             x = x :: number, y = y :: number, z = z :: number, fx = fx :: number, fy = fy :: number,
             heading = math.atan2(-(fx :: number), fy :: number),
             actors = if target ~= nil then { { car = target } } else {},
+            rec = if target ~= nil then V.tow_rec else nil, custody = V.tow_custody == true,
             heal = function()
                 local ok_max, max_hp = call("ENTITY::GET_ENTITY_MAX_HEALTH", "h->i32", me)
                 if ok_max and type(max_hp) == "number" and max_hp > 0 then

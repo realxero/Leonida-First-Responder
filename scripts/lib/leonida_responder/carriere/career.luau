@@ -238,6 +238,8 @@ return function(M: any)
                 V.booked_names[a.name] = true
             end
             court(a)
+        elseif event == "impound_bad" then
+            sh.mistakes += 1
         elseif event == "ticket" then
             if a then
                 sh.citations += 1

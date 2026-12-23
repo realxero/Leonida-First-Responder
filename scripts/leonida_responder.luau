@@ -1315,6 +1315,7 @@ local function book_prisoner(p: Prisoner, by_transport: boolean, keep: boolean?)
     else
         add_xp(80, p.name .. " enregistre au commissariat")
     end
+    V.booking_report(p.name, p.case, by_transport)
     V.note("booked", p.case)
 end
 
@@ -1362,6 +1363,7 @@ local function finish_with_arrest(s: Stop)
     take_into_custody(s.driver, r.name, case)
     if not s.foot then
         V.last_arrest_car = s.vehicle -- a tow truck can still be called for it
+        V.last_arrest_rec = r -- the tow judges the impound against it (carriere/booking.luau)
     end
     V.say({ "j_custody", "custody" })
     hint("ARRESTATION", r.name .. " est menotte et vous suit. Montez dans votre voiture, puis rejoignez le commissariat ou demandez un transport (" .. ctl("transport") .. ").", 9)
@@ -1743,6 +1745,8 @@ end
 
 -- Reputation, evidence in court, shift report: lib/leonida_responder/carriere/career.luau
 require("leonida_responder/carriere/career")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp })
+-- Impound judgement and the arrest report at booking: lib/leonida_responder/carriere/booking.luau
+require("leonida_responder/carriere/booking")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp })
 
 local function begin_stop(kind: any, veh: string, drv: string, stage: string)
     local blip = follow_blip(veh, C.COLOR_RED, "suspect")
@@ -2948,9 +2952,12 @@ local function update_prisoners(me: string, dt: number)
                 local to_door = if st ~= nil and qx ~= nil
                     then dist(qx :: number, qy :: number, qz :: number, st.x, st.y, st.z) else 0
                 if to_door <= C.BOOK_AT_DOOR_M or p.timer > C.ESCORT_MAX_S or (V.tasks_broken and p.timer > 3) then
-                    log(string.format("prisoner %s booked, %.0f m from the station point after %.0f s", p.name, to_door, p.timer))
-                    book_prisoner(p, false)
-                    done = true
+                    log(string.format("prisoner %s at the door, %.0f m from the station point after %.0f s", p.name, to_door, p.timer))
+                    -- mugshot first: the face close-up, then the booking and its report (carriere/booking.luau)
+                    p.stage, p.timer = "mugshot", 0
+                    call("TASK::CLEAR_PED_TASKS", "h->", p.ped)
+                    V.face_cam(p.ped, me)
+                    hint("ECROU", "Photo d'identite judiciaire de " .. p.name .. ".", 3)
                 elseif my_car ~= nil and not near_station(me) then
                     p.stage = "cuffed" -- you drove off again: they get back in
                     p.seat_try = 1
@@ -2961,6 +2968,12 @@ local function update_prisoners(me: string, dt: number)
                         p.task_timer = 0
                         prisoner_follow(p, me)
                     end
+                end
+            elseif p.stage == "mugshot" then
+                if p.timer >= (if V.face_cam_enabled then C.MUGSHOT_S else 0) then
+                    log(string.format("prisoner %s booked", p.name))
+                    book_prisoner(p, false)
+                    done = true
                 end
             elseif p.stage == "transport" then
                 if not V.van_coming(p.ped) then
@@ -3684,7 +3697,10 @@ V.tick_body = function(dt: number)
         log("document card failed: " .. V.card_error)
         V.card_error = nil
     end
-    if V.card ~= nil and (stop == nil or stop.record ~= V.card.rec) then
+    if V.card ~= nil and V.card.keep ~= nil then -- a report card on its own timer (carriere/booking.luau)
+        V.card.keep -= dt
+        if V.card.keep <= 0 then V.card = nil end
+    elseif V.card ~= nil and (stop == nil or stop.record ~= V.card.rec) then
         local scene_card = false
         if V.scene ~= nil then
             for _, actor in V.scene.actors do

@@ -141,6 +141,7 @@
     "scripts/lib/leonida_responder/missions/coroner.luau",
     "scripts/lib/leonida_responder/suspects/tactics.luau",
     "scripts/lib/leonida_responder/affichage/facecam.luau",
+    "scripts/lib/leonida_responder/carriere/booking.luau",
     "scripts/lib/leonida_responder/langues/lang_fr.luau",
     "scripts/lib/leonida_responder/langues/lang_en.luau",
     "scripts/lib/leonida_responder/langues/lang_es.luau",
