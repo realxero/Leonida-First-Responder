@@ -38,6 +38,7 @@ jobs:
         with:
           path: scripts
           tests: tests
+          seconds: 300 # the controller tests hold buttons in real time and can pass 120 s on a busy runner
           junit: test-results/vise-junit.xml
       - uses: actions/upload-artifact@v4
         if: always()
