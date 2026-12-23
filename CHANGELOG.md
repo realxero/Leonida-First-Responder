@@ -14,6 +14,12 @@ Phase 1 of the build plan: the core loop opened up to other modders.
 - Callout API: callout packs add calls, agencies and stations through `vise.exports`, and hear duty, calls, arrests and bookings through `vise.events`. Guide: [CALLOUT-API.md](CALLOUT-API.md).
 - Example callout pack with three calls built on the API alone: package theft, bail jumper, loud party.
 - Agencies, stations and impound lots now live in one data file (`scripts/lib/leonida_responder/data/agencies.luau`). Going on duty assigns you to the nearest station's agency, and you wear its uniform unless you picked one in the locker.
+- Phase 2, in progress:
+  - Stop anyone on foot: walk up to a person and press the stop key, or hold your gun on them. They get a full record and may comply, lie or run.
+  - World records: a person or car you meet again keeps the same name and history for the session.
+  - BOLOs: a suspect who gets away gets a warrant. The radar flags their car, you're told when you pass them, and the MDT lists them. Booking them closes the BOLO.
+  - Pursuit director: long chases wear drivers down, and you're warned before you lose sight of the suspect.
+  - Tiered backup: units come from the agency whose area you're in, wearing its uniform, with its badge on the radio.
 - Earlier in this version: coroner, spike-strip and helicopter fixes, pursuit tactics, license close-up, impound and booking with an arrest report, four new callouts (domestic, fight, burglary, vandalism), and the on-board computer (MDT).
 
 ## FR 1.1.12-fr.3.38
