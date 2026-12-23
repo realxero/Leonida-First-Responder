@@ -384,7 +384,7 @@ C.CONTROLS = {
     decline = { "Alt+N", "LB + D-pad Left" },
     stop = { "Alt+R", "D-pad Left" },
     talk = { "Alt+R", "Y" },
-    computer = { "Alt+C", "RB + D-pad Down" },
+    computer = { "Alt+C", "Hold D-pad Down" },
     finish = { "Alt+X", "LB + D-pad Left" },
     transport = { "Alt+T", "RB + D-pad Right" },
     lights = { "Q", "L3" },
@@ -1588,7 +1588,7 @@ require("leonida_responder/affichage/stop_page")({
     finish_with_citation = finish_with_citation, finish_with_release = finish_with_release, open_talk_menu = open_talk_menu,
     stop = function(): any return stop end })
 
--- The in-car computer for the person you stopped (Alt+C / RB + D-pad Down): lib/leonida_responder/affichage/computer.luau
+-- The in-car computer for the person you stopped (Alt+C / hold D-pad Down): lib/leonida_responder/affichage/computer.luau
 require("leonida_responder/affichage/computer")({ C = C, V = V, log = log, hint = hint,
     stop = function(): any return stop end })
 
@@ -3739,7 +3739,7 @@ V.tick_body = function(dt: number)
         end
         if key_end() or (offer == nil and pad_chord("DPAD_LEFT")) then want_end = true end
         if key_transport() or pad_chord_rb("DPAD_RIGHT") then want_transport = true end
-        if V.bind_hit("computer") or pad_chord_rb("DPAD_DOWN") then V.want_computer = true end
+        if V.bind_hit("computer") or V.computer_held(on_duty) then V.want_computer = true end
         if V.key_backup() and on_duty then V.want_backup = true end
         if on_duty and (key_command() or (V.threat ~= nil and not vise.input.pad_is_down("LB")
                 and not vise.input.pad_is_down("RB") and vise.input.pad_just_pressed("X"))) then
@@ -3765,6 +3765,7 @@ V.tick_body = function(dt: number)
     else
         V.alt_held, V.alt_used = vise.input.is_down("ALT"), true
         V.up_held(false)
+        V.computer_held(false)
         V.backup_menu_keys(on_duty)
     end
 

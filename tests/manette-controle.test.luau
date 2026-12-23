@@ -65,6 +65,25 @@ T.test("manette: LB + gauche termine le controle, RB + gauche non", function()
     T.equal(T.log_count(ENDED), 1, "plus rien a terminer")
 end)
 
+T.test("manette: croix bas maintenue ouvre l'ordinateur de bord, une pression courte non", function()
+    resume_stop()
+    local computer = "panel: computer open"
+    local before = T.log_count(computer)
+    pad("DPAD_DOWN")
+    T.equal(T.log_count(computer), before, "pression courte")
+    T.pad_hold("DPAD_DOWN")
+    local t0 = vise.time.clock()
+    repeat
+        T.wait(0)
+        for _ = 1, 4000 do end
+    until vise.time.clock() - t0 > 0.45
+    T.pad_release("DPAD_DOWN")
+    T.wait(300)
+    T.equal(T.log_count(computer), before + 1, "croix bas maintenue")
+    pad("B") -- fermer
+    T.wait(300)
+end)
+
 T.test("manette: croix haut maintenue ouvre les renforts, une pression courte non", function()
     local radio = "panel: radio open"
     local before = T.log_count(radio)

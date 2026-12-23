@@ -1,6 +1,6 @@
 -- Leonida First Responder: the in-car computer for the person you stopped.
 --
--- Alt+C (pad: RB + D-pad Down) during a stop opens a full screen instead of the radio: the person's photo
+-- Alt+C (pad: hold D-pad Down) during a stop opens a full screen instead of the radio: the person's photo
 -- (affichage/photo.luau, or a silhouette until one is taken), identity and licence, the car's plate, registration
 -- and insurance, warrants and priors once checked, what was found and noticed, and the last answers. On the right,
 -- the stop's actions (V.stop_actions / V.foot_actions, the same list as the radio's), with questions, tickets and
@@ -235,6 +235,25 @@ return function(M: any)
     local function paint(p: any, is_top: boolean)
         if not is_top then return end
         if V.record ~= nil then V.record(paint_computer, p) else paint_computer(p) end
+    end
+
+    -- pad: hold D-pad Down (every LB/RB combo is taken, RB + Left belongs to VISE)
+    local down_since: number? = nil
+    function V.computer_held(free: boolean): boolean
+        local inp = vise.input
+        local clean = not inp.pad_is_down("LB") and not inp.pad_is_down("RB")
+        if free and clean and inp.pad_just_pressed("DPAD_DOWN") then
+            down_since = vise.time.clock()
+        end
+        if down_since == nil or not inp.pad_is_down("DPAD_DOWN") or not clean then
+            down_since = nil
+            return false
+        end
+        if vise.time.clock() - (down_since :: number) < C.BK_HOLD_S then
+            return false
+        end
+        down_since = nil
+        return true
     end
 
     function V.open_computer(me: string): boolean
