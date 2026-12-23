@@ -569,7 +569,7 @@ return function(M: any)
             local texts: { string } = {}
             V.cmd_down = {}
             for row, i in picks do
-                table.insert(texts, C.COMMANDS[i].short or C.COMMANDS[i].label)
+                table.insert(texts, V.locale.text(C.COMMANDS[i].short or C.COMMANDS[i].label)) -- the game draws these: translate first
                 V.cmd_down[row] = key_down(GROUP_KEYS[row]) -- a key already held does not count
             end
             local g = game_ui()

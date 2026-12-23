@@ -53,6 +53,28 @@ return function(M: any)
         return w
     end
 
+    -- A D-pad with the arm to press lit. VISE draws every D-pad direction with one
+    -- picture when the game's own button pictures are not loaded, so draw our own.
+    local DPAD_DIR = { btn_dpad_up = "up", btn_dpad_down = "down", btn_dpad_left = "left", btn_dpad_right = "right" }
+    local function draw_dpad(Draw: any, dir: string, x: number, y: number, s: number)
+        local arm = s * 0.36
+        local mid = (s - arm) / 2
+        local r = arm * 0.22
+        local dim, lit = { 255, 255, 255, 0.32 }, { 255, 255, 255, 1 }
+        Draw.round_rect(x + mid, y, arm, s, r, dim) -- vertical bar
+        Draw.round_rect(x, y + mid, s, arm, r, dim) -- horizontal bar
+        local half = mid + arm * 0.15
+        if dir == "up" then
+            Draw.round_rect(x + mid, y, arm, half, r, lit)
+        elseif dir == "down" then
+            Draw.round_rect(x + mid, y + s - half, arm, half, r, lit)
+        elseif dir == "left" then
+            Draw.round_rect(x, y + mid, half, arm, r, lit)
+        else
+            Draw.round_rect(x + s - half, y + mid, half, arm, r, lit)
+        end
+    end
+
     -- A control hint: the game's own controller buttons (or the key on a white
     -- cap), then what it does. hb = button height. Returns its width; dry = only measure.
     function V.draw_prompt(p: any, x: number, y: number, hb: number, dry: boolean?): number
@@ -89,11 +111,20 @@ return function(M: any)
                     end
                     cx += cap * 0.6 + Draw.measure("+", psize, "bold")
                 end
-                local w, h = Draw.button_size(name, hb)
-                if not dry then
-                    Draw.icon(name, cx, y + (hb - h) / 2, w, h)
+                local dir = DPAD_DIR[name]
+                if dir ~= nil then
+                    local s = hb * 0.92
+                    if not dry then
+                        draw_dpad(Draw, dir, cx, y + (hb - s) / 2, s)
+                    end
+                    cx += s
+                else
+                    local w, h = Draw.button_size(name, hb)
+                    if not dry then
+                        Draw.icon(name, cx, y + (hb - h) / 2, w, h)
+                    end
+                    cx += w
                 end
-                cx += w
             end
         else
             local key = if V.pad then c[2] else c[1]
@@ -407,7 +438,8 @@ return function(M: any)
             local out: { string } = {}
             local line, width = "", 0
             local space = Draw.measure(" ", size, "plain")
-            for word in string.gmatch(text, "%S+") do
+            -- Translate the whole message before cutting it into lines: a line on its own is not in the catalog.
+            for word in string.gmatch(if V.locale ~= nil then V.locale.text(text) else text, "%S+") do
                 local w = Draw.measure(word, size, "plain")
                 if line == "" then
                     line, width = word, w

@@ -134,10 +134,12 @@ return function(M: any)
             add("Fleeing a police officer", nil, nil) -- the officer saw it
         end
         if r.contraband ~= nil and r.contraband.arrest then
-            add("Possession: " .. string.lower(r.contraband.text), "searched", "vehicle search")
+            add("Possession: " .. string.lower(V.locale.text(r.contraband.text)), -- the item in the player's language
+            "searched", "vehicle search")
         end
         if r.carry ~= nil and r.carry.arrest then
-            add("Possession: " .. string.lower(r.carry.text), "frisked", "frisk")
+            add("Possession: " .. string.lower(V.locale.text(r.carry.text)), -- the item in the player's language
+            "frisked", "frisk")
         end
         if r.crime_arrest == true and r.crime ~= nil then
             add(if r.crime == "theft" then "Theft" else "Crime reported by a witness: " .. r.crime, nil, nil)

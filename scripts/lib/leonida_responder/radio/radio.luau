@@ -324,7 +324,6 @@ return function(M: any)
         box(26, -24, 16, 29, palette.rim)
         box(304, -12, 30, 17, palette.rim)
         text("LEONIDA FIRST RESPONDER", 23, 24, 17, palette.white)
-        text("FRITIX", 275, 24, 13, palette.muted)
         box(19, 53, 326, 350, palette.screen)
         text(data.status, 29, 65, 14, if p.state.duty then palette.green else palette.dim)
         if p.state.offer then text(translated("APPEL"), 271, 65, 14, palette.amber) end

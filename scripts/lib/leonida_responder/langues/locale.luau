@@ -6,6 +6,7 @@ L.languages = require("leonida_responder/langues/languages")
 local catalog: any = { exact = {}, prefixes = {}, suffixes = {}, fragments = {} }
 local cache: { [string]: string } = {}
 local count = 0
+local upper_rules: any = nil -- the catalog's templates in capitals, made when first needed
 local active = "en"
 local font, kit_draw = nil, nil
 local character_cache, character_count = {}, 0
@@ -16,7 +17,7 @@ local function load_language(id: string): boolean
             local ok, data = pcall(language.load)
             if ok and type(data) == "table" then
                 catalog, active = data, id
-                cache, count = {}, 0
+                cache, count, upper_rules = {}, 0, nil
                 return true
             end
             vise.log("Leonida First Responder: language pack unavailable: " .. id .. " " .. tostring(data))
@@ -45,6 +46,7 @@ local upper_accents = {
 }
 local function upper(text: string): string
     local out = string.upper(text)
+    if string.find(out, "[\128-\255]") == nil then return out end -- plain ASCII: nothing more to do
     for lower, capital in upper_accents do out = string.gsub(out, lower, capital) end
     return out
 end
@@ -55,6 +57,37 @@ local function exact(text: string): string?
         return upper(value)
     end
     return value
+end
+
+-- The catalog's templates in capitals, for the buckets one capitalized text can match (its first
+-- and last letter, and the few templates with neither). Made per bucket, when first needed.
+local function capitalized(key: string, rules: any): any
+    upper_rules = upper_rules or {}
+    local made = upper_rules[key]
+    if made ~= nil then return made end
+    made = {}
+    if type(rules) == "table" then
+        for _, rule in rules do
+            -- Patterns only escape punctuation, so capitals keep their meaning.
+            table.insert(made, { upper(rule[1]), upper(rule[2]), upper(rule[3]) })
+        end
+    end
+    upper_rules[key] = made
+    return made
+end
+
+local function capital_rules(text: string): { any }
+    local first, last = string.sub(text, 1, 1), string.sub(text, -1)
+    local lists = {
+        capitalized("p" .. first, catalog.prefixes[first]),
+        capitalized("p" .. string.lower(first), catalog.prefixes[string.lower(first)]),
+        capitalized("s" .. last, catalog.suffixes[last]),
+        capitalized("s" .. string.lower(last), catalog.suffixes[string.lower(last)]),
+        capitalized("o", catalog.other),
+    }
+    local all = {}
+    for _, list in lists do table.move(list, 1, #list, #all + 1, all) end
+    return all
 end
 
 local translate: (string, number) -> string
@@ -69,7 +102,7 @@ local function match_templates(text: string, rules: any, depth: number): string?
                     local value = captures[tonumber(index)] or ""
                     -- The capture may itself contain a mission title or a status; keep
                     -- actual names, plate numbers and other unknown data verbatim.
-                    return if depth < 2 then translate(value, depth + 1) else value
+                    return if depth < 4 then translate(value, depth + 1) else value
                 end))
             end
         end
@@ -85,7 +118,18 @@ translate = function(text: string, depth: number): string
         or match_templates(text, catalog.suffixes[string.sub(text, -1)], depth)
         or match_templates(text, catalog.other, depth)
     if value ~= nil then return value end
-    if depth < 2 then
+    -- Titles drawn in capitals ("PLAQUE YWX N28"): the same templates, in capitals.
+    if text == upper(text) and text ~= string.lower(text) then
+        value = match_templates(text, capital_rules(text), depth)
+        if value ~= nil then return value end
+    end
+    -- An amount after a label ("Passer un feu rouge ($150)"): translate the label, keep the amount.
+    local label, amount = string.match(text, "^(.-)( %(%$[%d,]+%))$")
+    if label ~= nil and label ~= "" and depth < 4 then
+        local done = translate(label, depth + 1)
+        if done ~= label then return done .. amount end
+    end
+    if depth < 4 then
         -- Some dialogue replies add a visible attitude or a second sentence.
         for _, piece in catalog.fragments do
             local source, target = piece[1], piece[2]
@@ -118,11 +162,31 @@ translate = function(text: string, depth: number): string
     return text
 end
 
+-- In English, text that stays French goes to vise.log once, so missing catalog lines can be found
+-- after a play session ("untranslated: ..."). A few common French words are enough to tell.
+local FRENCH_WORDS = { " le ", " la ", " les ", " des ", " du ", " un ", " une ", " vous ", " est ", " pour ",
+    " avec ", " sans ", " dans ", " sur ", " aux ", " et ", " pas ", " ne ", " au ", " votre ", " vos ", " de ",
+    " d'", " l'", " qu'", " n'", " s'", " c'est ", " il ", " elle " }
+local reported: { [string]: boolean } = {}
+local reported_count = 0
+local function report_untranslated(text: string)
+    if active ~= "en" or reported[text] or reported_count >= 300 then return end
+    local padded = " " .. string.lower(text) .. " "
+    for _, word in FRENCH_WORDS do
+        if string.find(padded, word, 1, true) ~= nil then
+            reported[text], reported_count = true, reported_count + 1
+            vise.log("Leonida First Responder: untranslated: " .. string.sub(text, 1, 200))
+            return
+        end
+    end
+end
+
 function L.text(value: any): any
     if type(value) ~= "string" then return value end
     local existing = cache[value]
     if existing ~= nil then return existing end
     local translated = translate(value, 0)
+    if translated == value then report_untranslated(value) end
     if count >= 1024 then cache, count = {}, 0 end
     cache[value], count = translated, count + 1
     return translated
@@ -183,8 +247,23 @@ end
 function L.game_ui(base: any): any
     local proxy = table.clone(base)
     proxy.hint = function(title, body, seconds) return base.hint(L.text(title), L.text(body), seconds) end
-    proxy.prompt_at = function(x, y, z, text, cb) return base.prompt_at(x, y, z, L.text(text), cb) end
-    proxy.prompt_on = function(entity, text, offset, cb) return base.prompt_on(entity, L.text(text), offset, cb) end
+    -- A prompt's later text changes (handle:set_text) are translated as well.
+    local function translated_handle(handle, err)
+        if type(handle) == "table" and type(handle.set_text) == "function" and not handle.translated then
+            local set_text = handle.set_text
+            handle.set_text = function(self, text) return set_text(self, L.text(text)) end
+            handle.translated = true
+        end
+        return handle, err
+    end
+    proxy.prompt_at = function(x, y, z, text, cb) return translated_handle(base.prompt_at(x, y, z, L.text(text), cb)) end
+    proxy.prompt_on = function(entity, text, offset, cb) return translated_handle(base.prompt_on(entity, L.text(text), offset, cb)) end
+    proxy.prompt = function(opts)
+        if type(opts) ~= "table" then return base.prompt(opts) end
+        local copy = table.clone(opts)
+        copy.text = L.text(copy.text)
+        return translated_handle(base.prompt(copy))
+    end
     proxy.menu = function(rows, opts)
         if type(rows) ~= "table" or type(opts) ~= "table" then return base.menu(rows, opts) end
         local translated = {}
