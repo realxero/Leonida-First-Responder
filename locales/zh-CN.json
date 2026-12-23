@@ -2221,5 +2221,7 @@
   "manoeuvre PIT reussie": "successful PIT maneuver",
   "Manoeuvre PIT reussie ! Le suspect part en tete-a-queue.": "PIT maneuver! The suspect spins out.",
   "Central : une unite supplementaire rejoint la poursuite.": "Dispatch: another unit is joining the pursuit.",
-  "Unite aerienne : le suspect est toujours en vue, je vous guide.": "Air unit: suspect still in sight, I'll guide you in."
+  "Unite aerienne : le suspect est toujours en vue, je vous guide.": "Air unit: suspect still in sight, I'll guide you in.",
+  "Gros plan sur le permis": "License close-up",
+  "Montrer le visage de la personne lors du controle des papiers.": "Show the person's face when you check their papers."
 }

@@ -140,6 +140,7 @@ return function(M: any)
                 row("Generer les suspects", "toggle", "Creer des suspects pour les interventions.", true, "suspects", if C.SUSPECT_OWN then "ON" else "OFF"),
                 row("Icones des commissariats", "toggle", "Afficher les reperes des postes.", true, "icons", if s.icons then "ON" else "OFF"),
                 row("Filtrer les animaux", "toggle", "Empecher leur nouvelle apparition en service.", true, "animals", if V.animal_filter then "ON" else "OFF"),
+                row("Gros plan sur le permis", "toggle", "Montrer le visage de la personne lors du controle des papiers.", true, "face_cam", if V.face_cam_enabled then "ON" else "OFF"),
                 row("Diagnostic performances", "toggle", "Activer le journal facultatif au prochain lancement.", true, "performance", if s.performance then "ON" else "OFF"),
                 row("Aide et commandes", "help", "Consulter toutes les commandes du mod.", true),
             }

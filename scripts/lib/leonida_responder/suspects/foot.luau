@@ -532,7 +532,7 @@ return function(M: any)
             { "Demander les papiers", function()
                 r.checked = true
                 hint("VERIFICATION D'IDENTITE", V.id_text(r), 12)
-                V.show_license(r)
+                V.show_license(r, s.driver)
                 V.radio_id(r)
             end },
             { "Poser des questions", function()

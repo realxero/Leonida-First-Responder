@@ -72,7 +72,9 @@ return function(M: any)
         return d
     end
 
-    function V.show_license(r: Record)
+    -- ped: the person handing over the license (the view cuts to their face: affichage/facecam.luau)
+    function V.show_license(r: Record, ped: string?)
+        if ped ~= nil and V.face_cam ~= nil then V.face_cam(ped, V.tick_me) end
         local d = V.doc_data(r)
         local first, last = string.match(r.name, "^(%S+)%s+(.+)$")
         local none = r.license == "None"

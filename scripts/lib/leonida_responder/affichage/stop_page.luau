@@ -160,6 +160,7 @@ return function(M: any)
             act("Demander le permis et les papiers", function()
                 r.checked = true
                 V.result("VERIFICATION DU CONDUCTEUR", V.id_text(r))
+                if V.face_cam ~= nil then V.face_cam(s.driver, V.tick_me) end
                 V.radio_id(r)
             end, done(r.checked)),
             act("Verifier la plaque", function()

@@ -1516,7 +1516,7 @@ local function open_talk_menu()
             if index == 1 then
                 r.checked = true
                 hint("VERIFICATION DU CONDUCTEUR", V.id_text(r), 12)
-                V.show_license(r)
+                V.show_license(r, s.driver)
                 V.radio_id(r)
             elseif index == 2 then
                 V.run_plate(r)
@@ -3244,6 +3244,8 @@ require("leonida_responder/radio/radio")({ C = C, V = V, log = log, GameUI = Gam
             elseif value == "animals" then
                 V.animal_filter = not V.animal_filter
                 V.store.set("animal_filter", V.animal_filter)
+            elseif value == "face_cam" then
+                V.toggle_face_cam()
             elseif value == "performance" then
                 V.store.set("measure_performance", V.store.get("measure_performance") ~= true)
                 return "Journal de performances : applique au prochain lancement."
@@ -3252,6 +3254,9 @@ require("leonida_responder/radio/radio")({ C = C, V = V, log = log, GameUI = Gam
         end
         return nil
     end })
+
+-- License close-up (the face of the person checked): lib/leonida_responder/affichage/facecam.luau
+require("leonida_responder/affichage/facecam")({ C = C, V = V, log = log, call = call, pos = pos, valid = valid })
 
 -- First tasks for new players: lib/leonida_responder/affichage/intro.luau
 require("leonida_responder/affichage/intro")({ C = C, V = V, log = log, hint = hint, on_duty = function() return on_duty end,
@@ -3481,6 +3486,7 @@ V.ui_go = nil :: number? -- set by the main tick, taken by the UI kit tick
 V.ui_missed = 0
 MT.install() -- measurement only: wraps the functions above, once
 V.tick_body = function(dt: number)
+    V.update_face_cam(dt)
     MT.lap() -- measurement only: MT.lap(name) books the time since the last lap under that name
     local step = if dt > 0 and dt < 0.5 then dt else (1 / 60)
     clock_s += step
@@ -4447,6 +4453,7 @@ local function cleanup(reason: string?)
     V.clear_roadblock(player_ped(),nil,true)
     V.clear_scene(true, nil)
     V.clear_services(true) -- units on the road and the bodies kept for the coroner
+    V.end_face_cam(true)
     V.clear_shootout(player_ped(), nil, true)
     if V.yield_release_all ~= nil then
         V.yield_release_all("unload")

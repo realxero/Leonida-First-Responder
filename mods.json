@@ -139,11 +139,12 @@
     "scripts/leonida_responder/blips/body.png",
     "scripts/leonida_responder/blips/coroner.png",
     "scripts/lib/leonida_responder/missions/coroner.luau",
+    "scripts/lib/leonida_responder/suspects/tactics.luau",
+    "scripts/lib/leonida_responder/affichage/facecam.luau",
     "scripts/lib/leonida_responder/langues/lang_fr.luau",
     "scripts/lib/leonida_responder/langues/lang_en.luau",
     "scripts/lib/leonida_responder/langues/lang_es.luau",
-    "scripts/lib/leonida_responder/langues/lang_zh_cn.luau",
-    "scripts/lib/leonida_responder/suspects/tactics.luau"
+    "scripts/lib/leonida_responder/langues/lang_zh_cn.luau"
   ],
   "requires_libs": [
     "game_ui",
