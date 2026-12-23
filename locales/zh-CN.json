@@ -2212,5 +2212,14 @@
   "Le coroner est deja en route.": "The coroner is already on the way.",
   "Aucun corps a proximite. Le coroner n'a rien a emporter.": "No bodies nearby. The coroner has nothing to collect.",
   "Coroner": "法医",
-  "CORONER": "法医"
+  "CORONER": "法医",
+  "Unite aerienne indisponible : aucune zone de decollage degagee pres de vous.": "Air unit unavailable: no clear takeoff area near you.",
+  "Unite aerienne : appareil perdu.": "Air unit: aircraft lost.",
+  "Unite aerienne : visuel perdu, retour a la base.": "Air unit: lost visual, returning to base.",
+  "Unite aerienne indisponible pour le moment.": "Air unit unavailable right now.",
+  "Le vehicule suspect roule sur les jantes et ralentit.": "The suspect vehicle is running on its rims and slowing down.",
+  "manoeuvre PIT reussie": "successful PIT maneuver",
+  "Manoeuvre PIT reussie ! Le suspect part en tete-a-queue.": "PIT maneuver! The suspect spins out.",
+  "Central : une unite supplementaire rejoint la poursuite.": "Dispatch: another unit is joining the pursuit.",
+  "Unite aerienne : le suspect est toujours en vue, je vous guide.": "Air unit: suspect still in sight, I'll guide you in."
 }

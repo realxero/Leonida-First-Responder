@@ -2212,5 +2212,14 @@
   "Le coroner est deja en route.": "Le coroner est deja en route.",
   "Aucun corps a proximite. Le coroner n'a rien a emporter.": "Aucun corps a proximite. Le coroner n'a rien a emporter.",
   "Coroner": "Coroner",
-  "CORONER": "CORONER"
+  "CORONER": "CORONER",
+  "Unite aerienne indisponible : aucune zone de decollage degagee pres de vous.": "Unite aerienne indisponible : aucune zone de decollage degagee pres de vous.",
+  "Unite aerienne : appareil perdu.": "Unite aerienne : appareil perdu.",
+  "Unite aerienne : visuel perdu, retour a la base.": "Unite aerienne : visuel perdu, retour a la base.",
+  "Unite aerienne indisponible pour le moment.": "Unite aerienne indisponible pour le moment.",
+  "Le vehicule suspect roule sur les jantes et ralentit.": "Le vehicule suspect roule sur les jantes et ralentit.",
+  "manoeuvre PIT reussie": "manoeuvre PIT reussie",
+  "Manoeuvre PIT reussie ! Le suspect part en tete-a-queue.": "Manoeuvre PIT reussie ! Le suspect part en tete-a-queue.",
+  "Central : une unite supplementaire rejoint la poursuite.": "Central : une unite supplementaire rejoint la poursuite.",
+  "Unite aerienne : le suspect est toujours en vue, je vous guide.": "Unite aerienne : le suspect est toujours en vue, je vous guide."
 }

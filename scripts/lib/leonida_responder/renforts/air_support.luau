@@ -6,6 +6,15 @@ return function(M: any)
     local pilot_model = "0x7D2042290C6283EF" -- vise-validate: model-hash; Vice City police pilot
     local heli_model = "0x58FC7079F9A30ABA" -- vise-validate: model-hash; Police Maverick
     local late_cleanup = nil
+    local NO_ENTITY = string.rep("\0", 16) -- a null 16-byte handle (no target vehicle / ped)
+    -- TASK_HELI_CHASE is untested in GTA VI. TASK_HELI_MISSION with mission 4 (fly to a point) was seen working in
+    -- game by the gta6-mod-team notes (ViceHook test "drive", 2026-12-18): 21 cells, the last two vectors new in VI.
+    -- When the chase task does not bring the helicopter closer, it is sent to a point above the suspect instead,
+    -- again every few seconds.
+    local GOTO_SIG = "h,h,h,h,v3,i32,f32,f32,f32,i32,f32,i32,v3,v3->"
+    local CHASE_STUCK_S = 6 -- not closing in for this long (and still far): switch to the fly-to-point task
+    local CHASE_FAR_M = 120
+    local HOVER_M = 35 -- height above the suspect
     -- A crew asked for just before a script reload appears after the old version is gone. What was asked, and who was
     -- there before, is kept in storage "air_pending" until both have been found; the next version removes them.
     local pending_saved = false
@@ -89,6 +98,24 @@ return function(M: any)
         call("STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED", "u64->", heli_model)
     end
 
+    local function unavailable(me: string, text: string, why: string)
+        M.log("air support: " .. why)
+        M.hint("RADIO", text, 5)
+        V.clear_air_support(me)
+    end
+
+    local function fly_to_target(job: any): boolean
+        local x, y, z = pos(job.target)
+        if x == nil or y == nil or z == nil then return false end
+        return V.ai("air_support", "TASK::TASK_HELI_MISSION", GOTO_SIG, job.pilot, job.heli, NO_ENTITY, NO_ENTITY,
+            x, y, z + HOVER_M, 4, 35.0, 15.0, -1.0, 40, -1.0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    end
+
+    local function night(): boolean
+        local ok, hour = call("CLOCK::GET_CLOCK_HOURS", "->i32")
+        return ok and type(hour) == "number" and (hour >= 20 or hour < 6)
+    end
+
     local function spawn_point(me: string): any
         local x,y,z = pos(me)
         if x == nil or y == nil or z == nil then return nil end
@@ -151,7 +178,11 @@ return function(M: any)
             end
             V.air_support_want = false
             job = spawn_point(me)
-            if job == nil then M.log("air support: no suitable spawn point"); return end
+            if job == nil then
+                M.log("air support: no suitable spawn point")
+                M.hint("RADIO", "Unite aerienne indisponible : aucune zone de decollage degagee pres de vous.", 5)
+                return
+            end
             V.air_support = job
             job.target = stop.vehicle
             call("STREAMING::REQUEST_MODEL", "u64->", pilot_model)
@@ -163,15 +194,39 @@ return function(M: any)
         if job.poll > 0 then return end
         job.poll = if job.phase == "flight" then 1.5 else 0.15
         if job.phase == "flight" then
-            if not valid(job.heli) or not valid(job.pilot) or M.is_dead(job.pilot) or M.vehicle_of(job.pilot) ~= job.heli
-                or M.dist_between(me, job.heli) > 400 then V.clear_air_support(me); return end
-            if job.t >= 4 then
+            if not valid(job.heli) or not valid(job.pilot) or M.is_dead(job.pilot) or M.vehicle_of(job.pilot) ~= job.heli then
+                unavailable(me, "Unite aerienne : appareil perdu.", "aircraft or pilot lost"); return
+            end
+            if M.dist_between(me, job.heli) > 400 then
+                unavailable(me, "Unite aerienne : visuel perdu, retour a la base.", "more than 400 m away"); return
+            end
+            -- is the helicopter closing in? (polled every 1.5 s)
+            local d = M.dist_between(job.heli, job.target)
+            if job.mode == "chase" then
+                if d > CHASE_FAR_M and d > (job.last_d or math.huge) - 3 then
+                    job.stuck = (job.stuck or 0) + 1.5
+                else
+                    job.stuck = 0
+                end
+                job.last_d = d
+                if job.stuck >= CHASE_STUCK_S and fly_to_target(job) then
+                    job.mode, job.t = "goto", 0
+                    M.log(string.format("air support: chase task not closing in (%.0f m), flying to the suspect instead", d))
+                end
+            end
+            if job.t >= (if job.mode == "goto" then 3 else 4) then
                 job.t = 0
-                V.ai("air_support", "TASK::TASK_HELI_CHASE", "h,h,v3->", job.pilot, job.target, 0, 0, 35)
+                if job.mode == "goto" then
+                    fly_to_target(job)
+                else
+                    V.ai("air_support", "TASK::TASK_HELI_CHASE", "h,h,v3->", job.pilot, job.target, 0, 0, HOVER_M)
+                end
             end
             return
         end
-        if job.t > 7 then M.log("air support: timed out at " .. job.phase); V.clear_air_support(me); return end
+        if job.t > 7 then
+            unavailable(me, "Unite aerienne indisponible pour le moment.", "timed out at " .. job.phase); return
+        end
         if job.phase == "load" then
             local _, a = call("STREAMING::HAS_MODEL_LOADED", "u64->b", pilot_model)
             local _, b = call("STREAMING::HAS_MODEL_LOADED", "u64->b", heli_model)
@@ -179,7 +234,7 @@ return function(M: any)
             job.ped_known = known(V.nearby_peds(me))
             save_pending(job, me)
             local ok, taken = pcall(V.create_ped, pilot_model, job.x, job.y, job.z, job.h)
-            if not ok or taken ~= 1 then V.clear_air_support(me); return end
+            if not ok or taken ~= 1 then unavailable(me, "Unite aerienne indisponible pour le moment.", "pilot spawn refused"); return end
             job.phase, job.t = "pilot", 0
         elseif job.phase == "pilot" then
             local ped = matching(V.nearby_peds(me), job.ped_known, pilot_model, job, 12)
@@ -192,7 +247,7 @@ return function(M: any)
             V.scene_friendly[ped] = true
             job.car_known = known(M.nearby_vehicles(me))
             local ok, taken = call("VISE::_CREATE_VEHICLE", "u64,v3,f32->i32", heli_model, job.x, job.y, job.z+18, job.h)
-            if not ok or taken ~= 1 then V.clear_air_support(me); return end
+            if not ok or taken ~= 1 then unavailable(me, "Unite aerienne indisponible pour le moment.", "helicopter spawn refused"); return end
             job.phase, job.t = "heli", 0
         elseif job.phase == "heli" then
             local heli = matching(M.nearby_vehicles(me), job.car_known, heli_model, job, 30)
@@ -209,11 +264,14 @@ return function(M: any)
             job.phase, job.t = "board", 0
         elseif job.phase == "board" and M.vehicle_of(job.pilot) == job.heli then
             V.keep_driver(job.pilot, false)
-            if not V.ai("air_support", "TASK::TASK_HELI_CHASE", "h,h,v3->", job.pilot, job.target, 0, 0, 35) then
-                V.clear_air_support(me); return
+            if not V.ai("air_support", "TASK::TASK_HELI_CHASE", "h,h,v3->", job.pilot, job.target, 0, 0, HOVER_M) then
+                unavailable(me, "Unite aerienne indisponible pour le moment.", "chase task refused"); return
             end
             call("ENTITY::FREEZE_ENTITY_POSITION", "h,b->", job.heli, false)
-            job.phase, job.t = "flight", 0
+            job.phase, job.t, job.mode = "flight", 0, "chase"
+            if night() then -- the searchlight on the suspect at night (sig from VISE's catalogue: h,b,b,b)
+                pcall(vise.native.call, "VEHICLE::SET_VEHICLE_SEARCHLIGHT", "h,b,b,b->", job.heli, true, true, false)
+            end
             job.blip = M.mark(job.heli)
             M.hint("RADIO", "Unite aerienne : visuel sur le suspect.", 6)
             if V.say ~= nil then V.say({ "air_tracking" }, true) end

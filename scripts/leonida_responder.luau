@@ -2680,6 +2680,10 @@ local function update_stop(me: string, dt: number)
         s.ai_timer += dt
         s.max_v = math.max(s.max_v, v)
         V.pursuit_news(s, dt)
+        V.update_tactics(s, me, dt, v)
+        if s.stage ~= "pursuit" then
+            return -- the driver bailed out: the foot chase takes over (suspects/armed.luau)
+        end
         if not disabled and still_driving then
             -- the flee task drives; only a car that is almost standing for 4 s in a row
             -- gets the flee mission again
@@ -2709,12 +2713,15 @@ local function update_stop(me: string, dt: number)
         else
             s.boxed_timer = 0
         end
-        if d > C.PURSUIT_LOST_M then
+        if d > C.PURSUIT_LOST_M and not V.tactics_air_has_visual(s) then
             s.lost_timer += dt
         else
             s.lost_timer = 0
         end
-        if disabled or (s.boxed_timer > 3 and V.type_boxed_ok(s)) or V.type_scared(s, d) or not still_driving then
+        if disabled and still_driving and V.tactics_wrecked(s, me) then
+            return -- out of the wreck and running
+        end
+        if disabled or s.tactic_stop or (s.boxed_timer > 3 and V.type_boxed_ok(s)) or V.type_scared(s, d) or not still_driving then
             pursuits_won += 1
             V.store.set("pursuits_won", pursuits_won)
             add_xp(50, "poursuite terminee")
@@ -3114,6 +3121,10 @@ require("leonida_responder/suspects/armed")({ C = C, V = V, log = log, hint = hi
 -- Driver types (how they flee and give up): lib/leonida_responder/suspects/types.luau
 require("leonida_responder/suspects/types")({ C = C, V = V, log = log, hint = hint, call = call, valid = valid, vehicle_of = vehicle_of,
     dist_between = dist_between, pos = pos, rand = rand, clock = function() return clock_s end })
+
+-- Pursuit tactics (spike reactions, PIT, backup joining, air unit tracking): lib/leonida_responder/suspects/tactics.luau
+require("leonida_responder/suspects/tactics")({ C = C, V = V, log = log, hint = hint, call = call, rand = rand,
+    vehicle_of = vehicle_of, speed = speed, dist_between = dist_between, add_xp = add_xp })
 
 -- A gun pointed at a person: fear, hands up, arrest (+ probe), and the command button (X): lib/leonida_responder/controles/command.luau
 V.open_talk = open_talk_menu

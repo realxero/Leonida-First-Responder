@@ -2212,5 +2212,14 @@
   "Le coroner est deja en route.": "El forense ya está en camino.",
   "Aucun corps a proximite. Le coroner n'a rien a emporter.": "No hay cuerpos cerca. El forense no tiene nada que recoger.",
   "Coroner": "Forense",
-  "CORONER": "FORENSE"
+  "CORONER": "FORENSE",
+  "Unite aerienne indisponible : aucune zone de decollage degagee pres de vous.": "Unidad aérea no disponible: no hay zona despejada cerca de ti.",
+  "Unite aerienne : appareil perdu.": "Unidad aérea: aparato perdido.",
+  "Unite aerienne : visuel perdu, retour a la base.": "Unidad aérea: contacto visual perdido, regresando a la base.",
+  "Unite aerienne indisponible pour le moment.": "Unidad aérea no disponible por ahora.",
+  "Le vehicule suspect roule sur les jantes et ralentit.": "El vehículo sospechoso va sobre las llantas y está frenando.",
+  "manoeuvre PIT reussie": "maniobra PIT exitosa",
+  "Manoeuvre PIT reussie ! Le suspect part en tete-a-queue.": "¡Maniobra PIT! El sospechoso hace un trompo.",
+  "Central : une unite supplementaire rejoint la poursuite.": "Central: otra unidad se une a la persecución.",
+  "Unite aerienne : le suspect est toujours en vue, je vous guide.": "Unidad aérea: sospechoso todavía a la vista, te guío."
 }
