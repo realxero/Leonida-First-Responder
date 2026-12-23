@@ -21,7 +21,8 @@ T.test("radio: prise de service classique et refus effectif d'un appel", functio
     pad("B") -- Return to the root, without rebuilding the radio
     pad("DPAD_DOWN")
     pad("DPAD_DOWN")
-    pad("DPAD_DOWN") -- wrap from Service to Central
+    pad("DPAD_DOWN")
+    pad("DPAD_DOWN") -- wrap from Service to Central (past Settings and the MDT)
     pad("A") -- Central
     pad("DPAD_DOWN")
     pad("DPAD_DOWN")

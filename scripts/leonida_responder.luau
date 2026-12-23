@@ -1753,7 +1753,8 @@ local function begin_stop(kind: any, veh: string, drv: string, stage: string)
     local blip = follow_blip(veh, C.COLOR_RED, "suspect")
     stop = {
         kind = kind, stage = stage, vehicle = veh, driver = drv,
-        record = make_record(kind), blip = blip, prompt = nil,
+        record = (if V.mdt_take ~= nil and veh ~= drv then V.mdt_take(veh, kind) else nil) or make_record(kind), -- radio/mdt.luau
+        blip = blip, prompt = nil,
         timer = 0, lost_timer = 0, boxed_timer = 0, driver_out = false,
         ai_ok = false, ai_timer = 0, held = false,
         mood = V.roll_mood(kind), mood_done = false, stall_tries = 0,
@@ -3204,6 +3205,7 @@ require("leonida_responder/radio/radio")({ C = C, V = V, log = log, GameUI = Gam
     end,
     action = function(id: string, value: any, me: string): string?
         if id=="roadblock" or id=="roadblock_clear" or id=="air" or id=="dismiss_units" or id=="availability" or id=="read_transmission" then return V.extra_radio_action(id,value,me)
+        elseif id == "mdt_plate" or id == "mdt_entry" then return V.mdt_action(id, value)
         elseif id == "duty" then want_duty = true
         elseif id == "accept" then want_accept = true
         elseif id == "decline" then V.want_decline = true
@@ -3286,6 +3288,9 @@ require("leonida_responder/affichage/intro")({ C = C, V = V, log = log, hint = h
         local i, d = nearest_station(me)
         return if i ~= nil then stations[i] else nil, d
     end })
+
+-- On-board computer (MDT): lib/leonida_responder/radio/mdt.luau
+require("leonida_responder/radio/mdt")({ C = C, V = V, log = log, hint = hint, valid = valid, rand = rand, make_record = make_record })
 
 -- Patrol radar and random traffic events: lib/leonida_responder/missions/radar.luau
 require("leonida_responder/missions/radar")({ C = C, V = V, log = log, hint = hint, call = call, valid = valid, is_dead = is_dead,

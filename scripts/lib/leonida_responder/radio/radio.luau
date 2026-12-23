@@ -16,8 +16,9 @@ return function(M: any)
         support = "RENFORTS ET SECOURS", duty = "SERVICE ET EQUIPEMENT",
         vehicle = "VEHICULE", settings = "PARAMETRES", bindings = "RACCOURCIS CLAVIER",
         missions = "CHOISIR UNE MISSION", codes = "CODES RADIO", orders = "ORDRES AU SUSPECT", languages = "LANGUES", transmissions = "TRANSMISSIONS RADIO",
+        mdt = "ORDINATEUR DE BORD", mdt_log = "HISTORIQUE DU SERVICE",
     }
-    local parents = { languages = "settings", bindings = "settings", missions = "central", codes = "central", orders = "citizen", transmissions = "central" }
+    local parents = { languages = "settings", bindings = "settings", missions = "central", codes = "central", orders = "citizen", transmissions = "central", mdt_log = "mdt" }
     local transition_allowed = false
     local expected_dialog = false
     local processing_dialog = false
@@ -46,6 +47,7 @@ return function(M: any)
                 row("Service et equipement", "page", "Prise de service, vestiaire et garage.", true, "duty"),
                 row("Vehicule", "page", "Gyrophares, sirene et modes lumineux.", s.duty, "vehicle"),
                 row("Parametres", "page", "Reglages et raccourcis modifiables.", true, "settings"),
+                row("Ordinateur de bord (MDT)", "page", "Plaques, identites et rapports du service.", s.duty, "mdt"),
             }
         elseif category == "central" then
             return {
@@ -63,6 +65,16 @@ return function(M: any)
             for _,t in transmissions do table.insert(list,row(t.body,"read_transmission",t.body,true,t.body)) end
             if #list==0 then table.insert(list,row("Aucune transmission", "read_transmission", "Les messages recents apparaitront ici.", false)) end
             return list
+        elseif category == "mdt" then -- lib/leonida_responder/radio/mdt.luau
+            local tgt = V.radar ~= nil and V.radar.tgt or nil
+            return {
+                row("Verifier la plaque devant vous", "mdt_plate", if tgt ~= nil and tgt.plate ~= nil
+                    then "Radar : " .. tostring(tgt.plate) .. ". Interroger le fichier sans l'arreter."
+                    else "Le vehicule montre par le radar, sans l'arreter.", s.duty and tgt ~= nil),
+                row("Historique du service", "page", "Plaques, identites et rapports de ce service.", s.duty, "mdt_log"),
+            }
+        elseif category == "mdt_log" then
+            return if V.mdt_rows ~= nil then V.mdt_rows(row, s.duty) else {}
         elseif category == "missions" then
             local list = {}
             for _, k in C.CALLOUTS do
