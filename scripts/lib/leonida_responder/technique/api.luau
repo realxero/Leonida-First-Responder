@@ -389,7 +389,7 @@ return function(M: any)
     function V.api_tick(dt: number)
         relocalize()
         local k = M.busy_kind()
-        if k ~= nil and k.id == "self" then k = nil end -- a stop you started yourself is not a call
+        if k ~= nil and (k.id == "self" or k.id == "self_foot") then k = nil end -- a stop you started yourself is not a call
         if k ~= current then
             if current ~= nil then
                 emit("call_ended", { id = current.id, title = current.title, pack = current.pack, seconds = math.floor(started) })

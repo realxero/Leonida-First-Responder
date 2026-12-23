@@ -119,6 +119,16 @@ return function(M: any)
         if id == "mdt_plate" then
             return V.mdt_run_plate()
         end
+        if id == "mdt_bolo" then -- suspects/bolo.luau
+            local b = if V.bolos ~= nil then V.bolos[value] else nil
+            if b == nil then return nil end
+            local r = b.rec
+            hint("AVIS DE RECHERCHE", V.id_text(r), 10)
+            local why = if b.plate ~= nil then string.format("Plaque %s. Mandat : %s.", b.plate, r.warrant_for or "?")
+                else string.format("En fuite a pied. Mandat : %s.", r.warrant_for or "?")
+            hint("SIGNALEMENT", why, 10)
+            return why
+        end
         local e = V.mdt_log[value]
         if e == nil then return nil end
         if e.card ~= nil then

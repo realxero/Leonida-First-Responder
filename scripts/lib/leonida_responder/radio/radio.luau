@@ -16,9 +16,9 @@ return function(M: any)
         support = "RENFORTS ET SECOURS", duty = "SERVICE ET EQUIPEMENT",
         vehicle = "VEHICULE", settings = "PARAMETRES", bindings = "RACCOURCIS CLAVIER",
         missions = "CHOISIR UNE MISSION", codes = "CODES RADIO", orders = "ORDRES AU SUSPECT", languages = "LANGUES", transmissions = "TRANSMISSIONS RADIO",
-        mdt = "ORDINATEUR DE BORD", mdt_log = "HISTORIQUE DU SERVICE",
+        mdt = "ORDINATEUR DE BORD", mdt_log = "HISTORIQUE DU SERVICE", mdt_bolos = "AVIS DE RECHERCHE",
     }
-    local parents = { languages = "settings", bindings = "settings", missions = "central", codes = "central", orders = "citizen", transmissions = "central", mdt_log = "mdt" }
+    local parents = { languages = "settings", bindings = "settings", missions = "central", codes = "central", orders = "citizen", transmissions = "central", mdt_log = "mdt", mdt_bolos = "mdt" }
     local transition_allowed = false
     local expected_dialog = false
     local processing_dialog = false
@@ -72,7 +72,11 @@ return function(M: any)
                     then "Radar : " .. tostring(tgt.plate) .. ". Interroger le fichier sans l'arreter."
                     else "Le vehicule montre par le radar, sans l'arreter.", s.duty and tgt ~= nil),
                 row("Historique du service", "page", "Plaques, identites et rapports de ce service.", s.duty, "mdt_log"),
+                row("Avis de recherche", "page", "Suspects en fuite et leurs vehicules.", s.duty, "mdt_bolos",
+                    if V.bolos ~= nil and #V.bolos > 0 then tostring(#V.bolos) else nil),
             }
+        elseif category == "mdt_bolos" then
+            return if V.bolo_rows ~= nil then V.bolo_rows(row, s.duty) else {}
         elseif category == "mdt_log" then
             return if V.mdt_rows ~= nil then V.mdt_rows(row, s.duty) else {}
         elseif category == "missions" then

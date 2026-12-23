@@ -91,6 +91,8 @@ return function(M: any)
         return dot >= C.AIM_DOT, dot
     end
 
+    V.aim_helpers = { armed = officer_armed, active = aim_active, facing = facing } -- controles/stop_anyone.luau
+
     -- who the officer could be pointing at: the person of the stop, or the people of an accident
     local function candidates(): { any }
         local list: { any } = {}

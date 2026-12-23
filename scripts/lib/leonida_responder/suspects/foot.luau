@@ -370,6 +370,7 @@ return function(M: any)
                 log(string.format("foot flee: got away, %.0f m, %.0f s, best speed %.1f m/s", d, s.timer, s.flee_top or 0))
                 hint("DISPATCH", s.record.name .. " s'est enfui. Appel ferme.", 5)
                 M.add_xp(-15, "le suspect s'est enfui")
+                if V.bolo_add ~= nil then V.bolo_add(s, "foot") end -- warrant and BOLO (suspects/bolo.luau)
                 M.clear_stop(true)
             end
             return

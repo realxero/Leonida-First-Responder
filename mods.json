@@ -147,6 +147,8 @@
     "scripts/lib/leonida_responder/technique/api.luau",
     "scripts/leonida_responder_pack_example.luau",
     "scripts/lib/leonida_responder/data/agencies.luau",
+    "scripts/lib/leonida_responder/controles/stop_anyone.luau",
+    "scripts/lib/leonida_responder/suspects/bolo.luau",
     "scripts/lib/leonida_responder/langues/lang_fr.luau",
     "scripts/lib/leonida_responder/langues/lang_en.luau",
     "scripts/lib/leonida_responder/langues/lang_es.luau",

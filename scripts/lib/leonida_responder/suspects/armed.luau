@@ -180,6 +180,7 @@ return function(M: any)
                     or (s.timer > 80 and dist_between(me, s.driver) > C.FOOT_NEAR_KEEP_M) or s.timer > C.FOOT_CHASE_MAX_S then
                     hint("DISPATCH", s.record.name .. " s'est enfui. Appel ferme.", 5)
                     M.add_xp(-15, "le suspect s'est enfui")
+                    if V.bolo_add ~= nil then V.bolo_add(s, "foot") end
                     M.clear_stop(true)
                 end
             end

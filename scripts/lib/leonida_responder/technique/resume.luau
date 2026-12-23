@@ -94,6 +94,7 @@ return function(M: any)
                 return k
             end
         end
+        if id == "self_foot" and C.SELF_FOOT ~= nil then return C.SELF_FOOT end
         return C.SELF_STOP
     end
 

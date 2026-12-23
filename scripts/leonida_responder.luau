@@ -1176,6 +1176,10 @@ local function clear_stop(release: boolean)
     if s == nil then
         return
     end
+    if V.remember ~= nil then -- the same person and car keep this record (suspects/bolo.luau)
+        V.remember(s.driver, s.record)
+        if not s.foot then V.remember(s.vehicle, s.record) end
+    end
     if V.clear_air_support ~= nil then V.clear_air_support(player_ped()) end
     if V.finish_incident_backups ~= nil then V.finish_incident_backups(s) end
     V.following = nil
@@ -1407,6 +1411,9 @@ local function finish_with_release(s: Stop)
     elseif citation_justified(r, s.kind) then
         add_xp(5, "avertissement verbal pour " .. r.name)
         V.note("release", "warn")
+    elseif s.kind.id == "self_foot" then
+        log("stop anyone: released, nothing found") -- no XP: stopping passers-by is not a way to farm it
+        V.note("release", "clean")
     else
         add_xp(15, "arret poli, " .. r.name .. " etait propre")
         V.note("release", "clean")
@@ -1732,6 +1739,11 @@ require("leonida_responder/carriere/career")({ C = C, V = V, log = log, hint = h
 -- Impound judgement and the arrest report at booking: lib/leonida_responder/carriere/booking.luau
 require("leonida_responder/carriere/booking")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp })
 
+-- World records and BOLOs for suspects who got away: lib/leonida_responder/suspects/bolo.luau
+require("leonida_responder/suspects/bolo")({ C = C, V = V, log = log, hint = hint, valid = valid, is_dead = is_dead,
+    dist_between = dist_between, vehicle_of = vehicle_of, add_xp = add_xp,
+    clock = function(): number return clock_s end, stop = function(): any return stop end })
+
 -- The public callout API for callout packs (vise.exports / vise.events): lib/leonida_responder/technique/api.luau
 require("leonida_responder/technique/api")({ C = C, V = V, log = log, hint = hint,
     busy_kind = function(): any
@@ -1750,7 +1762,9 @@ local function begin_stop(kind: any, veh: string, drv: string, stage: string)
     local blip = follow_blip(veh, C.COLOR_RED, "suspect")
     stop = {
         kind = kind, stage = stage, vehicle = veh, driver = drv,
-        record = (if V.mdt_take ~= nil and veh ~= drv then V.mdt_take(veh, kind) else nil) or make_record(kind), -- radio/mdt.luau
+        record = (if V.mdt_take ~= nil and veh ~= drv then V.mdt_take(veh, kind) else nil) -- radio/mdt.luau
+            or (if V.known_record ~= nil then V.known_record(veh, drv, kind) else nil) -- suspects/bolo.luau
+            or make_record(kind),
         blip = blip, prompt = nil,
         timer = 0, lost_timer = 0, boxed_timer = 0, driver_out = false,
         ai_ok = false, ai_timer = 0, held = false,
@@ -2156,6 +2170,14 @@ require("leonida_responder/suspects/foot")({ C = C, V = V, GameUI = GameUI, log 
     start_pursuit = start_pursuit, driver_of = driver_of, handle_buf = handle_buf, finish_with_arrest = finish_with_arrest, finish_with_citation = finish_with_citation,
     finish_with_release = finish_with_release, add_xp = add_xp, speed = speed,
     stop = function() return stop end, prisoners = function() return prisoners end })
+
+-- Stop anyone on foot, by the stop key or at gunpoint: lib/leonida_responder/controles/stop_anyone.luau
+require("leonida_responder/controles/stop_anyone")({ C = C, V = V, log = log, hint = hint, call = call, valid = valid,
+    is_dead = is_dead, vehicle_of = vehicle_of, dist_between = dist_between, pos = pos, is_cop_quiet = is_cop_quiet,
+    stop = function(): any return stop end, prisoners = function(): any return prisoners end,
+    busy = function(): boolean
+        return V.search ~= nil or V.sp ~= nil or V.respond ~= nil or V.scene ~= nil or V.shootout ~= nil
+    end })
 
 -- The other person in a fight or a domestic call: lib/leonida_responder/suspects/other_party.luau
 require("leonida_responder/suspects/other_party")({ C = C, V = V, log = log, hint = hint, pick = pick, call = call, valid = valid,
@@ -2782,6 +2804,7 @@ local function update_stop(me: string, dt: number)
             hint("PURSUIT", "Le suspect s'est arrete ! Approchez-vous et parlez au chauffeur, puis arretez-le.", 7)
         elseif s.lost_timer > C.PURSUIT_LOST_S then
             hint("PURSUIT", "Vous avez perdu le suspect. L'appel a echoue.", 6)
+            if V.bolo_add ~= nil then V.bolo_add(s, "car") end -- warrant and BOLO (suspects/bolo.luau)
             clear_stop(true)
         end
     elseif s.stage == "halting" then
@@ -3242,7 +3265,7 @@ require("leonida_responder/radio/radio")({ C = C, V = V, log = log, GameUI = Gam
     end,
     action = function(id: string, value: any, me: string): string?
         if id=="roadblock" or id=="roadblock_clear" or id=="air" or id=="dismiss_units" or id=="availability" or id=="read_transmission" then return V.extra_radio_action(id,value,me)
-        elseif id == "mdt_plate" or id == "mdt_entry" then return V.mdt_action(id, value)
+        elseif id == "mdt_plate" or id == "mdt_entry" or id == "mdt_bolo" then return V.mdt_action(id, value)
         elseif id == "duty" then want_duty = true
         elseif id == "accept" then want_accept = true
         elseif id == "decline" then V.want_decline = true
@@ -4198,6 +4221,8 @@ V.tick_body = function(dt: number)
                 -- on foot next to a driver of the accident scene: its talk menu opened
             elseif vehicle_of(me) == nil and V.cop_near ~= nil and valid(V.cop_near) then
                 V.open_cop_menu(V.cop_near :: string) -- on foot next to an officer: talk
+            elseif vehicle_of(me) == nil and stop == nil and V.stop_anyone(me) then
+                -- on foot facing someone: they are stopped (controles/stop_anyone.luau)
             elseif V.shootout == nil then
                 self_initiated_stop(me)
             end
@@ -4252,6 +4277,8 @@ V.tick_body = function(dt: number)
         V.update_backup(me, step)
         V.update_scene(me, step)
         V.update_yield(me, step)
+        V.update_gunpoint(me, step) -- stop anyone at gunpoint (controles/stop_anyone.luau)
+        V.update_bolos(me, step)
         V.update_command(me, step)
         V.update_native(me, step)
         V.update_radar(me, step)

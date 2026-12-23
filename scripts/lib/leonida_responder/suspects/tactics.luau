@@ -26,6 +26,12 @@ return function(M: any)
     C.TACTIC_PIT_WINDOW_S = 2.5
     C.TACTIC_PIT_XP = 25
     C.TACTIC_BACKUP_S = 35 -- a pursuit this long with no chase unit gets one
+    -- the pursuit director (Phase 2): a long chase wears the driver down, and losing sight is announced
+    C.TACTIC_TIRED_S = 150 -- from this long on, the driver may give up...
+    C.TACTIC_TIRED_EVERY_S = 20 -- ...rolled this often...
+    C.TACTIC_TIRED_CHANCE = 0.12 -- ...with this chance, growing by C.TACTIC_TIRED_STEP each roll
+    C.TACTIC_TIRED_STEP = 0.06
+    C.TACTIC_LOST_WARN_S = 4 -- out of sight this long: "you are losing them"
 
     local function yaw(h: string): number?
         local ok, fx, fy = call("ENTITY::GET_ENTITY_FORWARD_VECTOR", "h->v3", h)
@@ -78,6 +84,31 @@ return function(M: any)
         end
         t.age += dt
         if s.tactic_stop or s.tactic_bailed then return end
+
+        -- losing sight: say so once, while there is still time (C.PURSUIT_LOST_S ends the chase)
+        if (s.lost_timer or 0) >= C.TACTIC_LOST_WARN_S then
+            if not t.lost_warned then
+                t.lost_warned = true
+                local left = math.max(0, math.floor((C.PURSUIT_LOST_S or 12) - s.lost_timer + 0.5))
+                hint("PURSUIT", string.format("Vous perdez le suspect de vue ! Rattrapez-le dans les %d secondes.", left), 4)
+            end
+        elseif (s.lost_timer or 0) == 0 then
+            t.lost_warned = false
+        end
+
+        -- fatigue: a long chase ends with a driver who has had enough (not the stubborn, who never quit)
+        if t.age >= C.TACTIC_TIRED_S and (s :: any).stype ~= "stubborn" then
+            t.tired_t = (t.tired_t or 0) + dt
+            if t.tired_t >= C.TACTIC_TIRED_EVERY_S then
+                t.tired_t = 0
+                t.tired_n = (t.tired_n or 0) + 1
+                if rand() < C.TACTIC_TIRED_CHANCE + C.TACTIC_TIRED_STEP * (t.tired_n - 1) then
+                    hint("PURSUIT", "Le conducteur semble a bout et ralentit.", 4)
+                    end_run(s, me, C.TACTIC_BAIL_WRECK, "worn out")
+                    return
+                end
+            end
+        end
         if t.bail_wait ~= nil then
             t.bail_wait += dt
             if v < 4 or t.bail_wait > 5 then
