@@ -692,6 +692,19 @@ return function(M: any)
         return car, cop_ped
     end
 
+    -- the agency of the area the officer is in (main script V.area_agency): its officer group and its badge
+    function V.area_backup_group(me: string): string?
+        local a = if V.area_agency ~= nil then V.area_agency(me) else nil
+        return if a ~= nil then a.backup else nil
+    end
+
+    function V.unit_name(me: string): string
+        local a = if V.area_agency ~= nil then V.area_agency(me) else nil
+        local call_sign = pick(C.BACKUP_UNITS)
+        if a ~= nil and a.short ~= nil and a.id ~= "own" then return a.short .. " " .. call_sign end
+        return call_sign
+    end
+
     function V.request_backup(me: string, task: string)
         if not rs_ready then
             hint("RADIO", "Plugin leonida_rs.asi indisponible. Relancez le jeu.", 4)
@@ -723,7 +736,7 @@ return function(M: any)
             call("ENTITY::SET_ENTITY_AS_MISSION_ENTITY", "h,b,b->", cop, true, true)
             V.keep_driver(cop, true)
             local nb: any = { task = task, stop_car = if s ~= nil then s.vehicle else nil, phase = "lights", cruised = true,
-                recruited = true, car = car, ped = cop, t = 0, task_t = 99, unit = pick(C.BACKUP_UNITS), incident = incident(),
+                recruited = true, car = car, ped = cop, t = 0, task_t = 99, unit = V.unit_name(me), incident = incident(),
                 blip = follow_blip(car, C.COLOR_WHITE, "backup") }
             V.backups[task] = nb
             V.backup_ready[task] = now + C.BACKUP_COOLDOWN_S
@@ -733,7 +746,7 @@ return function(M: any)
             return
         end
         local offer: any = if task == "swat" then { model = "0x0BB9FDEFC4BDE3DB", ped = "0xE30935864A8FDB5A" } -- vise-validate: model-hash
-            else V.pick_patrol_unit() -- not V.police_models: it also learns riot vans and other cop vehicles
+            else V.pick_patrol_unit(V.area_backup_group(me)) -- not V.police_models: it also learns riot vans and other cop vehicles
         local model: string = offer.model
         local x, y, z = pos(me)
         if x == nil then
@@ -816,7 +829,7 @@ return function(M: any)
             log(string.format("backup: request took %.0f ms (spot %.0f, model request %.0f, lists %.0f)", t_e - t_a, t_b - t_a, t_d - t_c, t_e - t_d))
         end
         local nb: any = { task = task, stop_car = if s ~= nil then s.vehicle else nil, phase = "load", model = model, x = bx :: number, y = by :: number, z = bz :: number,
-            h = bh :: number, t = 0, unit = pick(C.BACKUP_UNITS), task_t = 99, known = known,
+            h = bh :: number, t = 0, unit = V.unit_name(me), task_t = 99, known = known,
             far = far, incident = incident(), ped_model = offer.ped, preset = offer.preset }
         if task == "swat" then nb.unit = "NOOSE" end
         call("STREAMING::REQUEST_MODEL", "u64->", nb.ped_model)

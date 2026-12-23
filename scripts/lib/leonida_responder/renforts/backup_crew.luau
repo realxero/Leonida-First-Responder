@@ -34,7 +34,8 @@ return function(M: any)
     local last_offer: any, last_ped: string? = nil, nil
 
     -- { model, preset, ped }: never the same car and livery, nor the same officer, as the last unit or one still with you
-    function V.pick_patrol_unit(): any
+    -- area: the officer group of the agency whose area this is (data/agencies.luau `backup`), or nil
+    function V.pick_patrol_unit(area: string?): any
         local busy: { [any]: boolean } = {}
         if last_offer ~= nil then busy[last_offer.preset] = true end
         if last_ped ~= nil then busy[last_ped] = true end
@@ -43,22 +44,33 @@ return function(M: any)
             if b.ped_model ~= nil then busy[b.ped_model] = true end
         end
         local free, total = {}, 0
+        if area ~= nil and UNIFORMS[area] == nil then area = nil end
         for _, offer in C.BACKUP_FLEET do
             if not busy[offer.preset] then
-                table.insert(free, offer)
+                -- the local agency's cars come first: 4 times as likely
+                local w = if area ~= nil and table.find(offer.uniforms, area) ~= nil then offer.weight * 4 else offer.weight
+                table.insert(free, { offer = offer, weight = w })
+                total += w
+            end
+        end
+        if #free == 0 then -- every car busy: any of them
+            for _, offer in C.BACKUP_FLEET do
+                table.insert(free, { offer = offer, weight = offer.weight })
                 total += offer.weight
             end
         end
-        local at, offer = rand() * total, free[#free]
+        local at, offer = rand() * total, free[#free].offer
         for _, o in free do
             at -= o.weight
             if at < 0 then
-                offer = o
+                offer = o.offer
                 break
             end
         end
         local peds, fresh = {}, {}
-        for _, name in offer.uniforms do
+        -- a car of the local agency is crewed by its officers
+        local groups = if area ~= nil and table.find(offer.uniforms, area) ~= nil then { area } else offer.uniforms
+        for _, name in groups do
             for _, ped in UNIFORMS[name] do
                 table.insert(peds, ped)
                 if not busy[ped] then table.insert(fresh, ped) end

@@ -2283,7 +2283,8 @@ function V.agency_of(s: Station?): any
 end
 
 -- going on duty: the agency of the nearest station; its uniform is worn unless you picked one in the locker
-local function take_agency(me: string)
+-- the agency of the station nearest to the officer: whose area this is (backup units come from it)
+function V.area_agency(me: string): any
     local x, y = pos(me)
     local best, best_d = nil, math.huge
     if x ~= nil then
@@ -2292,7 +2293,11 @@ local function take_agency(me: string)
             if d < best_d then best, best_d = s, d end
         end
     end
-    local a = V.agency_of(best)
+    return V.agency_of(best)
+end
+
+local function take_agency(me: string)
+    local a = V.area_agency(me)
     V.agency = a
     if a == nil then return end
     V.store.set("agency", a.id)

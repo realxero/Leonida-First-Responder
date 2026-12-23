@@ -92,3 +92,27 @@ T.test("phase 2 in English", function()
     T.equal(L.text("Vous perdez le suspect de vue ! Rattrapez-le dans les 8 secondes."), "You're losing sight of the suspect! Catch up within 8 seconds.")
     T.equal(L.text("CONTROLE DE PIETON"), "PEDESTRIAN STOP")
 end)
+
+T.test("tiered backup: units in an agency's area come from that agency, with its badge on the radio", function()
+    local C: any, V: any = {}, { backups = {} }
+    local n = 0
+    require("leonida_responder/renforts/backup_crew")({
+        C = C, V = V, log = function() end, call = function() return true end, pos = function() return 0, 0, 0 end,
+        valid = function() return true end, dist_between = function() return 0 end, vehicle_of = function() return nil end,
+        is_dead = function() return false end,
+        rand = function() n += 1; return ((n * 0.37) % 1) end,
+    })
+    local kalaga = { ["0x48FA43A3052A9F80"] = true, ["0x36CB5213A45139F9"] = true }
+    local local_crew = 0
+    for _ = 1, 40 do
+        V.backups = {}
+        local u = V.pick_patrol_unit("kalaga")
+        if kalaga[u.ped] then local_crew += 1 end
+    end
+    T.truthy(local_crew >= 20) -- most units in Key Lento's area are its own officers
+    local u = V.pick_patrol_unit("nowhere") -- an unknown group is ignored
+    T.truthy(u.model ~= nil)
+    local L = require("leonida_responder/langues/locale")
+    T.truthy(L.select("en"))
+    T.equal(L.text("KLPD 2-Adam-12: 10-4, en route vers votre position."), "KLPD 2-Adam-12: 10-4, en route to your location.")
+end)

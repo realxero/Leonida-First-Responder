@@ -4,27 +4,29 @@
 -- (register_agencies, register_stations: CALLOUT-API.md). Coordinates come from the game (build 1.0.2.1).
 --
 -- agencies   id, name, short (badge text), kind ("police" | "sheriff"), uniforms (names from the locker's list,
---            the first is the agency's own; carriere/uniform.luau C.UNIFORMS)
+--            the first is the agency's own; carriere/uniform.luau C.UNIFORMS), backup (the officer group backup
+--            units come from in this agency's area: vice_city, vice_beach, vice_dale, leonida, west_side, kalaga;
+--            renforts/backup_crew.luau; none = any)
 -- stations   builtin (a unique id), agency, kind, x, y, z; name and label (a game text label the map name borrows)
 --            are optional: without them the station takes the name of the nearest impound lot's area
 -- impounds   place, label (game text label hash), x, y (VISE world POI catalog)
 return {
     agencies = {
-        { id = "klpd", name = "Key Lento Police Department", short = "KLPD", kind = "police",
+        { id = "klpd", name = "Key Lento Police Department", short = "KLPD", kind = "police", backup = "kalaga",
             uniforms = { "Key Lento Patrol", "Key Lento Marine" } },
         { id = "hpd", name = "Hamlet Police Department", short = "HPD", kind = "police",
             uniforms = { "Hamlet Patrol", "Hamlet Patrol 2" } },
         { id = "wbpd", name = "Watson Bay Police Department", short = "WBPD", kind = "police",
             uniforms = { "KC Patrol" } },
-        { id = "vcpd", name = "Vice City Police Department", short = "VCPD", kind = "police",
+        { id = "vcpd", name = "Vice City Police Department", short = "VCPD", kind = "police", backup = "vice_city",
             uniforms = { "Vice City Patrol", "Vice City Bike", "Vice City Pilot" } },
-        { id = "vbpd", name = "Vice Beach Police Department", short = "VBPD", kind = "police",
+        { id = "vbpd", name = "Vice Beach Police Department", short = "VBPD", kind = "police", backup = "vice_beach",
             uniforms = { "Vice Beach Patrol", "Vice Beach Patrol 2" } },
-        { id = "mcso", name = "Mariana County Sheriff's Department", short = "MCSO", kind = "sheriff",
+        { id = "mcso", name = "Mariana County Sheriff's Department", short = "MCSO", kind = "sheriff", backup = "leonida",
             uniforms = { "Leonard Sheriff Patrol", "Leonard Sheriff Patrol 2" } },
-        { id = "lcso", name = "Leonard County Sheriff's Department", short = "LCSO", kind = "sheriff",
+        { id = "lcso", name = "Leonard County Sheriff's Department", short = "LCSO", kind = "sheriff", backup = "leonida",
             uniforms = { "Leonard Sheriff Patrol", "Leonard Sheriff Marine", "Leonard Sheriff Pilot" } },
-        { id = "uscg", name = "Southwind National Coast Guard", short = "USCG", kind = "police",
+        { id = "uscg", name = "Southwind National Coast Guard", short = "USCG", kind = "police", backup = "kalaga",
             uniforms = { "Key Lento Marine" } },
         { id = "noose", name = "NOOSE", short = "NOOSE", kind = "police",
             uniforms = { "NOOSE SWAT - lourd", "NOOSE SWAT - leger" } },
