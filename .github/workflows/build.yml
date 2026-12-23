@@ -1,0 +1,135 @@
+# Checks, tests and Windows builds for Leonida First Responder.
+#   every push and pull request: offline checks + Luau tests (Linux), plugins + launcher (Windows)
+#   a tag like v0.1.0: the same, then a GitHub release with the launcher and a zip for manual installs
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VISE_REF: v0.9.0 # the VISE version the mod and its tests target
+
+jobs:
+  check:
+    name: Checks and tests (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: letilav0/VISE
+          ref: ${{ env.VISE_REF }}
+          path: .vise
+          persist-credentials: false
+      - name: Offline checks
+        run: tools/check.sh .vise
+      - name: Luau tests
+        uses: letilav0/VISE/.github/actions/mod-test@v0.9.0
+        with:
+          path: scripts
+          tests: tests
+          junit: test-results/vise-junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore
+
+  windows:
+    name: Plugins and launcher (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: letilav0/VISE
+          ref: ${{ env.VISE_REF }}
+          path: .vise
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: actions/cache@v4
+        with:
+          path: build/cargo-*
+          key: cargo-${{ hashFiles('plugins-source/*/Cargo.lock') }}
+      - name: Build plugins (swat, rs, ui)
+        shell: powershell # Windows PowerShell 5.1, as the scripts expect
+        run: ./tools/build-plugins.ps1 -Sdk (Resolve-Path .vise/sdk).Path
+      - name: Check the built SWAT plugin uses our save file
+        shell: pwsh
+        run: |
+          $want = [Text.Encoding]::Unicode.GetBytes('\scripts\.data\leonida_responder.json')
+          $bytes = [IO.File]::ReadAllBytes('build/plugins/leonida_fr_swat.asi')
+          $text = [Text.Encoding]::GetEncoding(28591).GetString($bytes)
+          if ($text.IndexOf([Text.Encoding]::GetEncoding(28591).GetString($want)) -lt 0) { throw 'leonida_fr_swat.asi does not use leonida_responder.json' }
+      - name: Get the newest VISE Runner Bundle (embedded in the launcher)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo letilav0/VISE --dir vise-dl --pattern 'VISE-Runner-Bundle-*-windows-x64.zip' --pattern 'SHA256SUMS.txt'
+          $zip = Get-ChildItem vise-dl -Filter 'VISE-Runner-Bundle-*-windows-x64.zip' | Select-Object -First 1
+          $line = Get-Content vise-dl/SHA256SUMS.txt | Where-Object { $_ -match [regex]::Escape($zip.Name) } | Select-Object -First 1
+          if (-not $line) { throw "No checksum for $($zip.Name)" }
+          if ((Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower() -ne ($line -split '\s+')[0].ToLower()) { throw "Checksum mismatch for $($zip.Name)" }
+          Copy-Item $zip.FullName installer/vise-bundle.zip
+          "Bundled $($zip.Name)"
+      - name: Use the fresh plugins and build the launcher
+        shell: powershell # Windows PowerShell 5.1, as the scripts expect
+        run: |
+          Copy-Item build/plugins/*.asi plugins/ -Force
+          ./installer/build-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugins
+          path: build/plugins/*.asi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher
+          path: LeonidaFirstResponderLauncher.exe
+      - name: Zip for manual installs
+        shell: pwsh
+        run: |
+          $stage = 'build/package'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item scripts, plugins -Destination $stage -Recurse
+          Copy-Item README.md, LICENSE, mods.json -Destination $stage
+          Get-ChildItem $stage -Recurse -Filter lengths.txt | Remove-Item
+          Compress-Archive -Path "$stage/*" -DestinationPath build/LeonidaFirstResponder.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: build/LeonidaFirstResponder.zip
+
+  release:
+    name: GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [check, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Leonida First Responder $GITHUB_REF_NAME"
+          --generate-notes dist/launcher/LeonidaFirstResponderLauncher.exe dist/package/LeonidaFirstResponder.zip
