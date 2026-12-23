@@ -132,7 +132,7 @@ static class Theme
             using (var letters = new GraphicsPath())
             using (var family = new FontFamily("Segoe UI Black"))
             {
-                letters.AddString("LD", family, (int)FontStyle.Italic, size, PointF.Empty, StringFormat.GenericTypographic);
+                letters.AddString("LF", family, (int)FontStyle.Italic, size, PointF.Empty, StringFormat.GenericTypographic);
                 var box = letters.GetBounds();
                 float scale = Math.Min(size * 0.76f / box.Width, size * 0.5f / box.Height);
                 using (var m = new Matrix())
@@ -1312,14 +1312,13 @@ class MainForm : Form
         using (var f = new Font("Segoe UI Black", 14f, FontStyle.Italic))
         {
             var tight = StringFormat.GenericTypographic;
-            using (var b = new SolidBrush(Theme.Text)) { g.DrawString("LEONIDA", f, b, 74, 11, tight); g.DrawString("DISPATCH", f, b, 74, 31, tight); }
+            using (var b = new SolidBrush(Theme.Text)) { g.DrawString("LEONIDA", f, b, 74, 11, tight); g.DrawString("FIRST RESPONDER", f, b, 74, 31, tight); }
         }
-        using (var b = new SolidBrush(Theme.Muted)) g.DrawString("FRITIX", fLabel, b, 184, 35);
         using (var pen = new Pen(Theme.Border)) { g.DrawLine(pen, 0, TopH + PageH, Width, TopH + PageH); g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1); }
         g.SmoothingMode = SmoothingMode.AntiAlias;
         using (var p = Theme.Slant(new RectangleF(17, TopH + PageH + 14, 8, 15), 4)) using (var b = new SolidBrush(Theme.Blue)) g.FillPath(b, p);
         var right = new StringFormat { Alignment = StringAlignment.Far };
-        using (var b = new SolidBrush(Theme.Muted)) g.DrawString("v" + Version + "  ·  VISE " + BundledVise, fLabel, b, new RectangleF(WinW - 560, TopH + PageH + 12, 230, 20), right);
+        using (var b = new SolidBrush(Theme.Muted)) g.DrawString("v" + Version, fLabel, b, new RectangleF(WinW - 560, TopH + PageH + 12, 230, 20), right);
     }
 
     void PaintHero(object sender, PaintEventArgs pe)
@@ -1425,7 +1424,10 @@ class MainForm : Form
         {
             if (d.Length == 0 || !Directory.Exists(d)) return null;
             var files = Directory.GetFiles(d, "*.exe");
-            foreach (var f in files.OrderBy(f => Path.GetFileName(f).IndexOf("launcher", StringComparison.OrdinalIgnoreCase) >= 0 ? 0 : 1))
+            // a launcher first; CPU-specific builds (larp-znver5.exe needs AVX-512) after the plain one, which runs everywhere
+            foreach (var f in files.OrderBy(f => Path.GetFileName(f).IndexOf("launcher", StringComparison.OrdinalIgnoreCase) >= 0 ? 0 : 1)
+                                   .ThenBy(f => Regex.IsMatch(Path.GetFileName(f), "znver|avx|-v[234]", RegexOptions.IgnoreCase) ? 1 : 0)
+                                   .ThenBy(f => Path.GetFileName(f).Length))
             {
                 string n = Path.GetFileName(f).ToLowerInvariant();
                 if (n.Contains("setup") || n.Contains("unins") || n.Contains("installer")) continue;
@@ -2081,6 +2083,21 @@ class MainForm : Form
         }
         catch { }
     }
+    // a runner app one folder above a bin folder (Larp More Better), or null
+    static string AppAboveBin(string target)
+    {
+        try
+        {
+            var dir = new DirectoryInfo(Path.GetFullPath(target));
+            if (!dir.Name.Equals("bin", StringComparison.OrdinalIgnoreCase) || dir.Parent == null) return null;
+            return Directory.GetFiles(dir.Parent.FullName, "*.exe")
+                .Where(f => !Regex.IsMatch(Path.GetFileName(f), "setup|unins|install|update|crash", RegexOptions.IgnoreCase))
+                .Where(f => Regex.IsMatch(Path.GetFileName(f), "larp|launcher", RegexOptions.IgnoreCase))
+                .FirstOrDefault();
+        }
+        catch { return null; }
+    }
+
     // LarpCity starts as a Series X unless launch.ps1 gets -SeriesS (what series-s.cmd does)
     static bool StartAsSeriesS { get { return CfgGet("series_s", "0") == "1"; } }
 
@@ -2092,7 +2109,8 @@ class MainForm : Form
             string launch = Path.Combine(Path.GetFullPath(Target), "launch.ps1");
             if (!File.Exists(launch))
             {
-                string runner = RunnerExecutable(Target);
+                // Larp More Better: its own app (one folder up from bin) applies the chosen preset, so start that
+                string runner = AppAboveBin(Target) ?? RunnerExecutable(Target);
                 if (runner == null) { Say(LauncherLocale.T("Aucun exécutable de runner détecté dans ce dossier.")); return; }
                 Process.Start(new ProcessStartInfo(runner) { WorkingDirectory = Path.GetDirectoryName(runner), UseShellExecute = true });
                 Say(LauncherLocale.T("Runner lancé : ") + Path.GetFileName(runner));
