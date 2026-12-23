@@ -43,7 +43,14 @@ files = json.load(open("mods.json", encoding="utf-8"))["files"]
 missing = [f for f in files if not (os.path.isdir(f) if f.endswith("/") else os.path.isfile(f))]
 for f in missing:
     print("missing:", f)
-sys.exit(1 if missing else 0)
+# and every file the mod ships is in the list (a package built from mods.json would leave it out)
+shipped = []
+for root, _, names in os.walk("scripts"):
+    shipped += [os.path.join(root, n).replace(os.sep, "/") for n in names if n != "lengths.txt"]
+unlisted = [f for f in shipped if f not in files and not any(e.endswith("/") and f.startswith(e) for e in files)]
+for f in sorted(unlisted):
+    print("not in mods.json:", f)
+sys.exit(1 if missing or unlisted else 0)
 EOF
 
 echo "== Plugins read the Leonida First Responder save file"

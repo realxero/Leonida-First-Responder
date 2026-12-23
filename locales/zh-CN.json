@@ -2200,5 +2200,17 @@
   "{1}. Permis : {2}. Aucun antecedent.": "{1}。驾照：{2}。无犯罪记录。",
   "{1}. Permis : {2}. Antecedents : {3}.": "{1}。驾照：{2}。犯罪记录：{3}。",
   "{1}: sur place.": "{1}：已到现场。",
-  "{1}: je securise la voie.": "{1}：正在封锁车道。"
+  "{1}: je securise la voie.": "{1}：正在封锁车道。",
+  "Le coroner": "法医",
+  "Le coroner est sur place.": "法医已到现场。",
+  "Corps sur place. Demandez le coroner a la radio (Renforts et secours).": "Body on scene. Call the coroner from the radio (Backup and emergency services).",
+  "Aucun corps a emporter ici.": "No bodies to collect here.",
+  "Le corps a ete emporte par le coroner.": "The body was taken by the coroner.",
+  "{1} corps ont ete emportes par le coroner.": "{1} bodies were taken by the coroner.",
+  "scene remise au coroner": "scene handed to the coroner",
+  "Faire enlever les corps sur place.": "Have the bodies on scene collected.",
+  "Le coroner est deja en route.": "The coroner is already on the way.",
+  "Aucun corps a proximite. Le coroner n'a rien a emporter.": "No bodies nearby. The coroner has nothing to collect.",
+  "Coroner": "法医",
+  "CORONER": "法医"
 }

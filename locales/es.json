@@ -2200,5 +2200,17 @@
   "{1}. Permis : {2}. Aucun antecedent.": "{1}. Licencia: {2}. Sin antecedentes.",
   "{1}. Permis : {2}. Antecedents : {3}.": "{1}. Licencia: {2}. Antecedentes: {3}.",
   "{1}: sur place.": "{1}: en el lugar.",
-  "{1}: je securise la voie.": "{1}: aseguro el carril."
+  "{1}: je securise la voie.": "{1}: aseguro el carril.",
+  "Le coroner": "El forense",
+  "Le coroner est sur place.": "El forense está en el lugar.",
+  "Corps sur place. Demandez le coroner a la radio (Renforts et secours).": "Hay un cuerpo en el lugar. Pide al forense por radio (Refuerzos y emergencias).",
+  "Aucun corps a emporter ici.": "Aquí no hay cuerpos que recoger.",
+  "Le corps a ete emporte par le coroner.": "El forense se llevó el cuerpo.",
+  "{1} corps ont ete emportes par le coroner.": "El forense se llevó {1} cuerpos.",
+  "scene remise au coroner": "escena entregada al forense",
+  "Faire enlever les corps sur place.": "Hacer recoger los cuerpos del lugar.",
+  "Le coroner est deja en route.": "El forense ya está en camino.",
+  "Aucun corps a proximite. Le coroner n'a rien a emporter.": "No hay cuerpos cerca. El forense no tiene nada que recoger.",
+  "Coroner": "Forense",
+  "CORONER": "FORENSE"
 }

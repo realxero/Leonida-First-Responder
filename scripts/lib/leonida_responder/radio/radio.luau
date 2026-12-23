@@ -99,6 +99,7 @@ return function(M: any)
                 row("Securiser la voie", "unit", "Proteger un controle sur la route.", s.duty and s.secure, "lane"),
                 row("Ambulance", "service", "Demander une assistance medicale.", s.duty, "ems"),
                 row("Depanneuse", "service", "Faire enlever un vehicule.", s.duty, "tow"),
+                row("Coroner", "service", "Faire enlever les corps sur place.", s.duty, "coroner"),
                 row("Transport de detenus", "transport", "Demander un vehicule de transport.", s.duty and s.prisoners > 0),
                 row("Renfort SWAT", "unit", "Une unite tactique NOOSE vient en renfort.", s.duty, "swat"),
                 row("Soutien aerien", "air", "Demander un helicoptere pour suivre le suspect.", s.duty and s.pursuit),

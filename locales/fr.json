@@ -2200,5 +2200,17 @@
   "{1}. Permis : {2}. Aucun antecedent.": "{1}. Permis : {2}. Aucun antecedent.",
   "{1}. Permis : {2}. Antecedents : {3}.": "{1}. Permis : {2}. Antecedents : {3}.",
   "{1}: sur place.": "{1}: sur place.",
-  "{1}: je securise la voie.": "{1}: je securise la voie."
+  "{1}: je securise la voie.": "{1}: je securise la voie.",
+  "Le coroner": "Le coroner",
+  "Le coroner est sur place.": "Le coroner est sur place.",
+  "Corps sur place. Demandez le coroner a la radio (Renforts et secours).": "Corps sur place. Demandez le coroner a la radio (Renforts et secours).",
+  "Aucun corps a emporter ici.": "Aucun corps a emporter ici.",
+  "Le corps a ete emporte par le coroner.": "Le corps a ete emporte par le coroner.",
+  "{1} corps ont ete emportes par le coroner.": "{1} corps ont ete emportes par le coroner.",
+  "scene remise au coroner": "scene remise au coroner",
+  "Faire enlever les corps sur place.": "Faire enlever les corps sur place.",
+  "Le coroner est deja en route.": "Le coroner est deja en route.",
+  "Aucun corps a proximite. Le coroner n'a rien a emporter.": "Aucun corps a proximite. Le coroner n'a rien a emporter.",
+  "Coroner": "Coroner",
+  "CORONER": "CORONER"
 }

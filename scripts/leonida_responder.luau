@@ -2628,6 +2628,7 @@ local function update_stop(me: string, dt: number)
         else
             add_xp(-25, "le suspect n'a pas survecu")
         end
+        if V.leave_body ~= nil then V.leave_body(s.driver, "stop") end -- for the coroner
         clear_stop(false)
         return
     end
@@ -4434,6 +4435,7 @@ local function cleanup(reason: string?)
     V.clear_air_support(player_ped()) -- on a reload too: clear_stop does not run then
     V.clear_roadblock(player_ped(),nil,true)
     V.clear_scene(true, nil)
+    V.clear_services(true) -- units on the road and the bodies kept for the coroner
     V.clear_shootout(player_ped(), nil, true)
     if V.yield_release_all ~= nil then
         V.yield_release_all("unload")

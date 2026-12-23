@@ -61,7 +61,7 @@ return function(M: any)
         end
     end
 
-    local function retire(actor: any)
+    local function retire(actor: any, unloading: boolean?)
         unmark(actor)
         if actor.retired then return end
         if actor.old_group ~= nil and valid(actor.ped) then
@@ -71,7 +71,10 @@ return function(M: any)
             call("TASK::CLEAR_PED_TASKS_IMMEDIATELY", "h,b,b->", actor.ped, false, false)
         end
         if V.scene_friendly ~= nil then V.scene_friendly[actor.ped] = nil end
-        erase(actor.ped)
+        -- the dead stay where they fell for the coroner (missions/coroner.luau); the living go
+        local kept = not unloading and V.leave_body ~= nil and valid(actor.ped) and is_dead(actor.ped)
+            and V.leave_body(actor.ped, "shootout")
+        if not kept then erase(actor.ped) end
         actor.neutralized, actor.retired = true, true
     end
 
@@ -114,7 +117,7 @@ return function(M: any)
         if s.phase == "search" then
             M.remove_blip(s.search_blip)
         end
-        for _, actor in s.actors do retire(actor) end
+        for _, actor in s.actors do retire(actor, unloading) end
         if s.hostile_group ~= nil then
             call("PED::REMOVE_RELATIONSHIP_GROUP", "u32->", s.hostile_group)
         end

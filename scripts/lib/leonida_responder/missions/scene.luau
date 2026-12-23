@@ -46,6 +46,17 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
     C.TOW_MODEL = "0xA8E5B3B75595F855" -- vise-validate: model-hash; Rubble tow truck
     C.MEDIC_PED = "0x7462BBDCEB2B8C3B" -- vise-validate: model-hash; s_m_x_aa_medicalstaff_00
     C.TOW_PED = "0x4A2710A23AF0756A" -- vise-validate: model-hash; s_m_x_aa_towtruckdriver_00 (vise-menu ped catalog)
+    -- Coroner: GTA VI has no coroner van; a white Vapid Speedo with medical staff stands in for the medical examiner.
+    C.CORONER_MODEL = "0xFBE64412FD712CE6" -- vise-validate: model-hash; speedo (MurmurHash3 x64 low 64 bits, as the others)
+    C.CORONER_DELAY_S = 25
+    C.CORONER_EXAMINE_S = 5 -- seconds spent at each body
+    C.CORONER_WALK_S = 20 -- a walk to a body that takes longer is ended (the body is taken anyway)
+    C.CORONER_RANGE_M = 70 -- bodies this close to where the coroner was called are collected
+    C.BODY_MAX = 12 -- bodies kept for the coroner at once
+    C.BODY_KEEP_S = 900 -- a body nobody collects is removed after this...
+    C.BODY_FAR_M = 300 -- ...or once you are this far away
+
+    require("leonida_responder/missions/coroner")(M) -- bodies and the coroner unit's job
 
     V.scene = nil :: any
     V.scene_near = nil :: any -- the driver the player stands next to (talk key)
@@ -115,6 +126,7 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
     local function new_unit(sc: any, role: string)
         local d = if role == "ems" then { C.SCENE_EMS_DELAY_S, C.EMS_MODEL, C.MEDIC_PED, "Une ambulance" }
             elseif role == "van" then { C.VAN_DELAY_S, C.VAN_MODEL, C.GHOST_MODEL, "Transport de prisonniers" }
+            elseif role == "coroner" then { C.CORONER_DELAY_S, C.CORONER_MODEL, C.MEDIC_PED, "Le coroner" }
             else { C.SCENE_TOW_DELAY_S, C.TOW_MODEL, C.TOW_PED, "Une depanneuse" }
         local u: any = { role = role, phase = "wait", t = 0, delay = d[1], model = d[2], ped_model = d[3], task_t = 99 }
         sc.units[role] = u
@@ -135,7 +147,8 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
             sc.units[u.role] = nil -- the menu offers it again
         end
         hint("DISPATCH", string.format("Aucun %s n'a pu etre envoye (%s). Reessayez dans un instant.",
-            if u.role == "tow" then "vehicule de depannage" elseif u.role == "van" then "transport de detenus" else "ambulance", text), 6)
+            if u.role == "tow" then "vehicule de depannage" elseif u.role == "van" then "transport de detenus"
+                elseif u.role == "coroner" then "coroner" else "ambulance", text), 6)
     end
 
     local function tow_away(sc: any)
@@ -324,7 +337,7 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
             V.stage_unit_vehicle(u.car, false)
             call("ENTITY::SET_ENTITY_VISIBLE", "h,b->", u.ped, true)
             if u.blip == nil then u.blip = follow_blip(u.car, C.COLOR_WHITE, u.role) end
-            if u.role ~= "tow" then
+            if u.role ~= "tow" and u.role ~= "coroner" then
                 lights_on(u.car)
             end
             u.phase, u.t, u.log_t = "drive", 0, 0
@@ -353,7 +366,8 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
                 u.phase, u.t = "work", 0
                 log(string.format("scene: %s unit: arrived, %.0f m from the target", u.role, d))
                 hint("RADIO", if u.role == "ems" then "Les ambulanciers sont sur place."
-                    elseif u.role == "van" then "Le transport des prisonniers est la." else "La depanneuse est sur place.", 4)
+                    elseif u.role == "van" then "Le transport des prisonniers est la."
+                    elseif u.role == "coroner" then "Le coroner est sur place." else "La depanneuse est sur place.", 4)
                 return
             end
             -- in game 2026-12-17: the car stood 40 s at 0 m/s on the far point; its ground is loaded now, and if it
@@ -454,6 +468,15 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
                     u.phase = "done"
                     u.car, u.ped = nil, nil
                 end
+            end
+            return
+        end
+        if u.phase == "work" and u.role == "coroner" then
+            V.coroner_work(sc, u, me, dt)
+            if u.step == "gone" then
+                end_unit(u, false)
+                u.phase = "done"
+                u.car, u.ped = nil, nil
             end
             return
         end
@@ -828,16 +851,22 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
     end
 
     function V.request_service(me: string, role: string)
-        if V.scene ~= nil then
+        if V.scene ~= nil and role ~= "coroner" then
             hint("DISPATCH", "Utilisez le menu scene lors de l'accident : parlez a un conducteur.", 5)
             return
         end
         if service_active(role) then
-            hint("DISPATCH", if role == "ems" then "Une ambulance est deja en route." else "Une depanneuse est deja en route.", 4)
+            hint("DISPATCH", if role == "ems" then "Une ambulance est deja en route."
+                elseif role == "coroner" then "Le coroner est deja en route." else "Une depanneuse est deja en route.", 4)
             return
         end
         local x, y, z = pos(me)
         if x == nil then
+            return
+        end
+        if role == "coroner" and #V.bodies_near(me, x :: number, y :: number, C.CORONER_RANGE_M) == 0 then
+            log("service: coroner refused, no body nearby")
+            hint("DISPATCH", "Aucun corps a proximite. Le coroner n'a rien a emporter.", 5)
             return
         end
         local target = nil :: string?
@@ -907,6 +936,7 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
     end
 
     function V.update_services(me: string, dt: number)
+        V.update_bodies(me, dt)
         local keep = {}
         for _, sv in V.services do
             local live = false
@@ -932,6 +962,7 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
             end
         end
         V.services = {}
+        V.clear_bodies(gone)
     end
 
     -- Alt+B, LB + D-pad Down in the field, or the F4 service menu.
@@ -950,6 +981,7 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
             { text = "Securiser la voie", enabled = V.can_secure(s) },
             "Ambulance",
             "Depanneuse",
+            "Coroner",
         }, {
             on_select = function(index: number)
                 V.talk_open = false
@@ -965,6 +997,8 @@ C.TOW_PARTS = { { 0x1C9DD6FE, 0x68A0F7A2 }, { 0x428C78D4, 0xC5B4142F }, { 0xE8EA
                     V.want_service = "ems"
                 elseif index == 6 then
                     V.want_service = "tow"
+                elseif index == 7 then
+                    V.want_service = "coroner"
                 end
             end,
             on_cancel = function()
