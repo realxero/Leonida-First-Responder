@@ -14,6 +14,8 @@ tools/*
 !tools/patch-save-path.py
 !tools/check.sh
 !tools/add-messages.py
+!tools/npc-lines.py
+!tools/build-npc-voices.py
 scripts/leonida_responder/voice/lengths.txt
 scripts/leonida_responder/voice/*/lengths.txt
 
