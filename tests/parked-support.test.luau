@@ -33,7 +33,7 @@ local function fixture()
         if name=="PED::GET_CLOSEST_PED" then return true,false end
         return true,true
     end
-    require("leonida_dispatch/renforts/parked_support")({C=C,V=V,call=call,pos=pos,valid=function(h)return positions[h]~=nil end,
+    require("leonida_responder/renforts/parked_support")({C=C,V=V,call=call,pos=pos,valid=function(h)return positions[h]~=nil end,
         log=function()end,on_duty=function()return true end,vehicle_of=function()return nil end,driver_of=function()return nil end,
         nearby_vehicles=function()return table.clone(vehicles)end})
     return V,positions,models,spawned,deleted

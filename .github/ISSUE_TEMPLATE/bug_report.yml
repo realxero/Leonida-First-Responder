@@ -1,51 +1,51 @@
-name: Signaler un bug
-description: Décrire un problème reproductible en jeu ou dans le launcher.
+name: Report a bug
+description: Describe a problem you can reproduce in game or in the launcher.
 title: "[Bug] "
 body:
   - type: input
     id: version
     attributes:
-      label: Version de Leonida Dispatch
-      placeholder: "v1.1.6-fr.3.28"
+      label: Leonida First Responder version
+      placeholder: "v0.1.0"
     validations:
       required: true
   - type: input
     id: configuration
     attributes:
-      label: Runner, build du jeu et version de VISE
-      placeholder: "Runner / build / version VISE"
+      label: Runner, game build and VISE version
+      placeholder: "Larp More Better / 1.0.2.1 / VISE 0.9.7"
     validations:
       required: true
   - type: dropdown
     id: controls
     attributes:
-      label: Commandes utilisées
+      label: Controls used
       options:
-        - Manette
-        - Clavier et souris
-        - Les deux
-        - Sans objet (launcher ou installation)
+        - Controller
+        - Keyboard and mouse
+        - Both
+        - Not applicable (launcher or install)
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Problème et étapes pour le reproduire
-      description: Précisez le menu, la mission ou l'action concernée et le mode de service.
+      label: Problem and steps to reproduce it
+      description: Name the menu, callout or action involved, and your duty type (patrol or SWAT).
       placeholder: |
         1. ...
         2. ...
-        Résultat observé ...
+        What happened: ...
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Comportement attendu
+      label: What you expected
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Captures ou extrait de vise.log
-      description: Le journal est disponible depuis le launcher. Retirez les informations personnelles.
+      label: Screenshots or vise.log excerpt
+      description: The launcher can open the log. Remove personal information first.

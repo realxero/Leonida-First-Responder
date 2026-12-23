@@ -1,5 +1,5 @@
 //! The watch step for an officer in the player's ped group: join check, wheel guard, boarding help,
-//! attack on the player. Setup and release stay in lib/leonida_dispatch/renforts/group.luau (callers need their
+//! attack on the player. Setup and release stay in lib/leonida_responder/renforts/group.luau (callers need their
 //! result at once). Luau sends one check after its own handle checks; we run exactly one step for it.
 use crate::common::*;
 use crate::ffi::Host;

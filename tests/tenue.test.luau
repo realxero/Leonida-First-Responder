@@ -5,7 +5,7 @@ local FINISHED = "leonida.uniform.finished"
 
 local function fixture(): any
     local V: any, C: any = {}, { HEAD_WAIT_S = 1.2 }
-    require("leonida_dispatch/technique/native")({ C = C, V = V, log = vise.log, hint = function() end,
+    require("leonida_responder/technique/native")({ C = C, V = V, log = vise.log, hint = function() end,
         call = function() return false end, valid = function() return true end, pos = function() return 0, 0, 0 end,
         dist_between = function() return 0 end, is_cop_quiet = function() return false end,
         hex = function(h: string): string return h end, on_duty = function() return true end })

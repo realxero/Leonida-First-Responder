@@ -35,7 +35,7 @@ try {
     $mod = Join-Path $tmp "scripts"
     New-Item -ItemType Directory -Path (Join-Path $mod "lib") -Force | Out-Null
     Copy-Item (Join-Path $root "scripts\*.luau") $mod
-    Copy-Item (Join-Path $root "scripts\lib\leonida_dispatch") (Join-Path $mod "lib") -Recurse
+    Copy-Item (Join-Path $root "scripts\lib\leonida_responder") (Join-Path $mod "lib") -Recurse
 
     # --- tests, un processus par fichier
     $tests = @(Get-ChildItem (Join-Path $root "tests") -Filter "*.test.luau" | Where-Object { $_.Name -like "*$Filtre*" })
@@ -78,8 +78,8 @@ try {
         Get-ChildItem (Join-Path $Vise "scripts\lib") -Filter "*.luau" -File | Where-Object { $_.Name -notlike "leonida_*" } |
             Copy-Item -Destination (Join-Path $static "lib")
         Copy-Item (Join-Path $mod "*.luau") $static
-        Copy-Item (Join-Path $mod "lib\leonida_dispatch") (Join-Path $static "lib") -Recurse
-        $files = @(Join-Path $static "leonida_dispatch.luau") + @(Get-ChildItem (Join-Path $static "lib\leonida_dispatch") -Recurse -Filter "*.luau" | ForEach-Object FullName)
+        Copy-Item (Join-Path $mod "lib\leonida_responder") (Join-Path $static "lib") -Recurse
+        $files = @(Join-Path $static "leonida_responder.luau") + @(Get-ChildItem (Join-Path $static "lib\leonida_responder") -Recurse -Filter "*.luau" | ForEach-Object FullName)
         $ErrorActionPreference = "Continue"
         $report = @(& python $validator --check @files)
         $code = $LASTEXITCODE
@@ -100,7 +100,7 @@ try {
         foreach ($f in Get-ChildItem (Join-Path $root "scripts") -Recurse -Filter "*.luau") {
             if ($f.Length -gt $limit) { $failed += "taille : $($f.Name) depasse $limit octets" }
         }
-        $main = (Get-Item (Join-Path $root "scripts\leonida_dispatch.luau")).Length
+        $main = (Get-Item (Join-Path $root "scripts\leonida_responder.luau")).Length
         Write-Host ("Script principal : {0:N0} octets, marge {1:N0} octets" -f $main, ($limit - $main))
 
         # --- mods.json doit lister exactement ce qui est distribue

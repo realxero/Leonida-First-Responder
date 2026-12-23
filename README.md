@@ -1,154 +1,167 @@
-# Leonida Dispatch — Mod police GTA VI sur PC en français
+# Leonida First Responder
 
 <p align="center">
-  <img src=".github/banner-leonida-dispatch.jpg" alt="Bannière de Leonida Dispatch" width="100%">
+  <img src=".github/banner.jpg" alt="Leonida First Responder banner" width="100%">
 </p>
 
-**Leonida Dispatch** est un mod police gratuit pour **GTA 6 (GTA VI) sur PC**, développé et maintenu par **Fritix**. Incarnez un policier dans l'État de Leonida, avec des interventions variées et une radio doublée en quatre langues.
+**Leonida First Responder** is a free police mod for **GTA VI on PC**, in the spirit of LSPDFR. Go on duty, gear up at the station, patrol Leonida, answer dispatch calls, run traffic stops and pursuits, call for backup, and work your way up the ranks. You can also join a NOOSE SWAT unit for the most dangerous calls.
 
-Prenez votre service, équipez-vous au commissariat, partez en patrouille et gérez les incidents selon la situation. Vous pouvez également intégrer une unité SWAT du NOOSE pour les interventions les plus dangereuses.
+The mod is in **English by default**, with Spanish, French and Simplified Chinese also available. Dispatch, your officer and other units have pre-recorded radio voices in each language.
 
-[![Dernière version du mod](https://img.shields.io/github/v/release/Fritix8477/leonida-dispatch?label=Version&color=3675be)](https://github.com/Fritix8477/leonida-dispatch/releases/latest)
-[![Téléchargements des releases](https://img.shields.io/github/downloads/Fritix8477/leonida-dispatch/total?label=T%C3%A9l%C3%A9chargements&color=147b88)](https://github.com/Fritix8477/leonida-dispatch/releases)
-[![Étoiles GitHub](https://img.shields.io/github/stars/Fritix8477/leonida-dispatch?label=%C3%89toiles&color=ba8a32)](https://github.com/Fritix8477/leonida-dispatch/stargazers)
+[![Build](https://github.com/realxero/Leonida-First-Responder/actions/workflows/build.yml/badge.svg)](https://github.com/realxero/Leonida-First-Responder/actions/workflows/build.yml)
 
-### [⬇ Télécharger Leonida Dispatch pour Windows (.exe)](https://github.com/Fritix8477/leonida-dispatch/releases/latest)
+### [⬇ Download the latest release](https://github.com/realxero/Leonida-First-Responder/releases/latest)
 
-[Site du mod](https://fritix8477.github.io/leonida-dispatch/) · [English overview](https://fritix8477.github.io/leonida-dispatch/en/) · [Communauté](https://github.com/Fritix8477/leonida-dispatch/discussions)
+> Leonida First Responder is a fork of [Leonida Dispatch](https://github.com/Fritix8477/leonida-dispatch) by Fritix, which grew out of Leonida Patrol by Zockernext. See [Credits](#credits).
 
-## Fonctionnalités
+## Features
 
-### Radio interactive
+### Interactive police radio
 
-Ouvrez la radio avec **F6** au clavier ou **LB + croix bas** à la manette. Retrouvez au même endroit le central, les interactions avec les citoyens, les renforts, le service, les commandes du véhicule et les paramètres.
+Open the radio with **F6** on keyboard or **LB + D-pad Down** on a controller. Dispatch, citizen interactions, backup, duty, vehicle controls and settings are all in one place.
 
-- Acceptez ou refusez un appel, choisissez une mission compatible avec votre service et transmettez des codes radio.
-- Déclarez votre unité occupée ou disponible et relisez les dernières transmissions du central.
-- Consultez le menu du contrôle directement sur la radio pendant une intervention. Le compte rendu et les documents restent visibles pendant la sélection de l'action suivante.
-- Demandez une unité de police, une ambulance, une dépanneuse ou un transport de détenus.
-- Modifiez les raccourcis clavier directement en jeu, avec des profils AZERTY et QWERTY.
+- Accept or decline calls, pick a mission that fits your duty type, and send radio codes.
+- Set your unit busy or available, and read back recent dispatch traffic.
+- See the stop menu right on the radio during a call. The report and documents stay on screen while you choose your next action.
+- Request a police unit, an ambulance, a tow truck or a prisoner transport.
+- Rebind keys in game, with QWERTY and AZERTY presets.
 
-### Patrouille et carrière policière
+### Patrol and career
 
-- Prenez votre service au commissariat en patrouille classique ou en unité SWAT.
-- Patrouillez librement, répondez au central et intervenez de votre propre initiative.
-- Gagnez de l'expérience, progressez en grade et gérez votre budget pour personnaliser votre équipement.
-- Respectez les règles de service et adaptez votre usage de la force à la situation.
+- Go on duty at the station as a regular patrol officer or as SWAT.
+- Patrol freely, respond to dispatch, or act on your own initiative.
+- Earn experience, rank up, and manage your budget to buy equipment.
+- Follow the rules of duty and match your use of force to the situation.
 
-### Interventions et missions
+### Callouts
 
-Recevez des appels radio tout au long de votre service. Les situations vont des incidents du quotidien aux opérations à haut risque.
+Dispatch sends calls throughout your shift, from everyday incidents to high-risk operations.
 
-- Vols à l'étalage, vols à l'arraché et accidents de la circulation.
-- Poursuites de suspects à pied ou en véhicule.
-- Individus armés, fusillades entre gangs et embuscades.
-- Alertes armées dans des commerces, stations-service et banques.
-- Fusillades avec plusieurs suspects, vagues de renforts ennemis et sécurisation de la zone.
+- Shoplifting, purse snatching and traffic collisions.
+- Suspects fleeing on foot or in vehicles.
+- Armed individuals, gang shootouts and ambushes.
+- Armed alarms at stores, gas stations and banks.
+- Shootouts with several suspects, waves of hostile reinforcements, and securing the scene.
 
-Vous pouvez également choisir directement une intervention dans **Radio → Central et missions → Choisir une mission**.
+You can also pick a call directly from **Radio → Dispatch & callouts → Choose a callout**.
 
-### Contrôles routiers et arrestations
+### Traffic stops and arrests
 
-- Faites ranger les véhicules sur le côté de la route.
-- Demandez les papiers du conducteur, vérifiez son permis et sa plaque d'immatriculation.
-- Effectuez un alcootest et décidez de la suite du contrôle.
-- Verbalisez, menottez ou arrêtez les suspects selon les circonstances.
-- Conduisez les détenus au commissariat ou demandez leur transport.
+- Pull vehicles over to the side of the road.
+- Ask for the driver's papers and check the license and plate.
+- Run a breathalyzer and decide what happens next.
+- Write a ticket, cuff or arrest suspects depending on the situation.
+- Drive prisoners to the station or request a transport.
 
-### Service SWAT / NOOSE
+### SWAT / NOOSE duty
 
-Choisissez **Patrouille SWAT** à la prise de service pour recevoir exclusivement des missions à haut risque.
+Choose **SWAT patrol** when you go on duty to get only high-risk calls.
 
-- Deux tenues d'intervention NOOSE, lourde et légère.
-- Kit tactique avec carabine **Duke 556**, accessoires et pistolet de service.
-- Véhicules blindés **Brute Police Riot**, **Hauners Brigade Police** et **Hauners APC Police**, avec choix de livrée.
-- Interventions armées, sécurisation du périmètre et saisie des armes.
+- Two NOOSE tactical outfits, heavy and light.
+- Tactical kit with a **Duke 556** carbine, attachments and a service pistol.
+- **Brute Police Riot**, **Hauners Brigade Police** and **Hauners APC Police** armored vehicles, with livery choice.
+- Armed calls, perimeter control and weapon seizures.
 
-### Garage, armurerie et vestiaire
+### Garage, armory and locker room
 
-- Catalogue de 17 modèles de police, répartis en catégories, avec sélection des livrées.
-- Aperçu du véhicule sur validation, avant de l'acheter, de l'équiper ou de le récupérer.
-- Armurerie interactive pour acheter des armes, modifier les accessoires et choisir son équipement de service.
-- Vestiaire pour choisir son uniforme, sa protection, ses soins et ses munitions.
+- 17 police vehicle models in categories, with livery selection.
+- Preview a vehicle before you buy, equip or take it out.
+- Interactive armory to buy weapons, change attachments and choose your service loadout.
+- Locker room for your uniform, armor, medical supplies and ammo.
 
-### Renforts et services de secours
+### Backup and emergency services
 
-Demandez des patrouilles de police, des renforts pour les poursuites, un transport de détenus, une ambulance ou un dépanneur directement pendant vos interventions.
+Request police patrols, pursuit backup, prisoner transport, an ambulance or a tow truck during a call.
 
-En poursuite, demandez un barrage avec herses ou le suivi d'un hélicoptère depuis la rubrique **Renforts et secours**. Vous pouvez également poser une herse manuellement à pied, puis retirer le barrage depuis la radio. Le déploiement des barrages et du soutien aérien est expérimental.
+In a pursuit, request a spike-strip roadblock or a helicopter from **Backup and emergency services**. You can also lay a spike strip by hand on foot, then clear the roadblock from the radio. Roadblocks and air support are still experimental.
 
-### Immersion multilingue
+## Requirements
 
-Les menus, notifications, objectifs, interactions et appels du central sont disponibles en français, anglais, espagnol et chinois simplifié. Le central, votre agent et les autres unités disposent de voix radio préenregistrées dans chaque langue.
+- Windows, GTA VI build `1.0.2.1`, and a runner such as LARP / Larp More Better.
+- [VISE](https://github.com/letilav0/VISE) 0.8.0 or newer. The launcher sets VISE up for you if needed.
 
 ## Installation
 
-Le mod fonctionne sur Windows avec GTA VI (build `1.0.2.1`) et [VISE](https://github.com/letilav0/VISE) 0.8.0 ou plus récent. Le launcher se charge de configurer VISE si nécessaire.
+### With the launcher (recommended)
 
-1. Téléchargez le dernier installateur [.exe](https://github.com/Fritix8477/leonida-dispatch/releases/latest) et fermez le jeu.
-2. Ouvrez le launcher et sélectionnez votre dossier de jeu ou de runner.
-3. Cliquez sur **Installer le mod**, puis **Lancer le jeu**.
+1. Download `LeonidaFirstResponderLauncher.exe` from the [latest release](https://github.com/realxero/Leonida-First-Responder/releases/latest) and close the game.
+2. Open the launcher and select your game or runner folder.
+3. Click **Install mod**, then **Launch game**.
 
-Le launcher permet également de personnaliser les paramètres, modifier les commandes clavier et rechercher les mises à jour du mod. Si vous avez téléchargé l'archive ZIP sur GTA6-Mods, extrayez-la et lancez l'exécutable inclus pour installer le mod.
+The launcher also lets you change settings and key bindings, and checks for updates.
 
-![Launcher de Leonida Dispatch développé par Fritix](docs/assets/launcher-dispatch.png)
+If you had **Leonida Dispatch** or **Leonida Patrol** installed, the launcher removes it (both would run at once) and moves your career save over to `scripts/.data/leonida_responder.json`. A copy of the old save is kept next to it as `leonida_responder.json.before-rename`.
 
-[Instructions d'installation manuelle](CONTRIBUTING.md#installation-manuelle)
+### Manual install
 
-## Premiers pas en jeu
+1. Install VISE for your runner with `Install-VISE.cmd` from the [VISE Runner Bundle](https://github.com/letilav0/VISE/releases).
+2. Remove any older version: `scripts/leonida_dispatch.luau`, `scripts/leonida_dispatch/`, `scripts/lib/leonida_dispatch/`, `scripts/leonida_patrol.luau`, `scripts/leonida_patrol/` and `scripts/lib/leonida_patrol_*.luau`. To keep your career, rename `scripts/.data/leonida_dispatch.json` (or `leonida_patrol.json`) to `leonida_responder.json`.
+3. Download `LeonidaFirstResponder.zip` from the [latest release](https://github.com/realxero/Leonida-First-Responder/releases/latest). Copy its `scripts` folder into VISE's `scripts` folder, and the four `.asi` files from its `plugins` folder into VISE's `plugins` folder.
+4. In the `[vise]` section of `vise.ini`, set `enable_overlay = true`, `max_source_bytes = 262144` or more, and `tick_hz = 144` or more.
+5. Start the game. The line `leonida_responder: loaded` in `vise.log` confirms the mod loaded.
 
-1. Rejoignez le commissariat de **Key Lento**, ouvrez la radio et choisissez **Service et équipement → Prendre son service**.
-2. Choisissez votre type de patrouille, votre uniforme, vos armes et votre véhicule.
-3. Patrouillez dans Leonida et acceptez un appel du central.
-4. Suivez le repère sur la carte, gérez l'intervention et demandez des renforts si nécessaire.
-5. Terminez votre mission pour faire progresser votre carrière.
+## Getting started in game
 
-Vous pouvez personnaliser vos commissariats et garages depuis **F4 → Extensions & Custom Menus → Leonida Dispatch : Lieux**, par exemple pour installer votre poste à Vice City.
+1. Go to the **Key Lento** police station, open the radio and choose **Duty and equipment → Go on duty**.
+2. Pick your patrol type, uniform, weapons and vehicle.
+3. Patrol Leonida and accept a call from dispatch.
+4. Follow the map marker, handle the call, and request backup if you need it.
+5. Finish the call to progress your career.
 
-## Commandes
+You can move your stations and garages from **F4 → Extensions & Custom Menus → Leonida First Responder: Places**, for example to set up your station in Vice City.
 
-La radio centralise les commandes. Ouvrez-la avec **F6** ou **LB + croix bas**, naviguez avec les flèches ou la croix directionnelle, validez avec Entrée / **A**, et revenez avec Retour arrière / **B**.
+## Controls
 
-Les raccourcis suivants restent disponibles pour les joueurs qui souhaitent accéder directement à certaines actions.
+Everything is on the radio. Open it with **F6** or **LB + D-pad Down**, move with the arrow keys or D-pad, confirm with Enter / **A**, and go back with Backspace / **B**.
 
-| Action | Manette | Clavier |
+These shortcuts are also available for direct access:
+
+| Action | Controller | Keyboard |
 | --- | --- | --- |
-| Ouvrir la radio | LB + croix bas | F6 |
-| Prendre ou quitter le service | Radio → Service | Alt + P |
-| Accepter un appel | Croix droite ou LB + croix droite | Alt + Y |
-| Refuser un appel | LB + croix gauche (appel en attente) | Alt + N |
-| Faire ranger un véhicule / interagir | Croix gauche ou LB + croix haut | Alt + R |
-| Parler directement à une personne à proximité | Y (à pied) | Alt + R |
-| Demander des renforts | Radio → Renforts | Alt + B |
-| Quitter une intervention | LB + croix gauche (hors appel en attente) | Alt + X |
-| Demander un transport de détenu | RB + croix droite | Alt + T |
-| Gyrophares | RB + croix haut ou L3 | A (AZERTY) / Q (QWERTY) |
-| Sirène | RB + croix bas | G |
-| Donner un ordre en visant | X | Alt + G |
+| Open the radio | LB + D-pad Down | F6 |
+| Go on or off duty | Radio → Duty | Alt + P |
+| Accept a call | D-pad Right or LB + D-pad Right | Alt + Y |
+| Decline a call | LB + D-pad Left (call waiting) | Alt + N |
+| Pull a vehicle over / interact | D-pad Left or LB + D-pad Up | Alt + R |
+| Talk to a nearby person | Y (on foot) | Alt + R |
+| Request backup | Radio → Backup | Alt + B |
+| Leave a call | LB + D-pad Left (no call waiting) | Alt + X |
+| Request prisoner transport | RB + D-pad Right | Alt + T |
+| Emergency lights | RB + D-pad Up or L3 | Q (QWERTY) / A (AZERTY) |
+| Siren | RB + D-pad Down | G |
+| Give an order while aiming | X | Alt + G |
 
-Pour naviguer dans les menus à la manette, utilisez la croix directionnelle, **A** pour valider et **B** pour revenir. Dans le garage, utilisez **LB/RB** ou gauche/droite pour changer de catégorie, **X** pour choisir la livrée et **A** pour afficher le véhicule sélectionné.
+In menus on a controller, use the D-pad, **A** to confirm and **B** to go back. In the garage, use **LB/RB** or left/right to change category, **X** to choose the livery and **A** to show the selected vehicle.
 
-Les raccourcis clavier sont personnalisables dans **Radio → Paramètres → Raccourcis clavier**, ou depuis le launcher.
+Change keys in **Radio → Settings → Keyboard shortcuts**, or in the launcher.
 
-## Langues
+## Languages
 
-Le français est utilisé par défaut. L'anglais, l'espagnol et le chinois simplifié sont également disponibles. Changez de langue depuis **Radio → Paramètres → Langue**, le menu F4 ou le sélecteur du launcher. Les menus, messages et voix de la radio suivent la langue choisie. Le central, les protagonistes et les unités de renfort disposent de répliques audio préenregistrées. Aucune synthèse vocale ni connexion supplémentaire n'est nécessaire pendant le jeu.
+English is the default. Spanish, French and Simplified Chinese are also available: change the language in **Radio → Settings → Language**, the F4 menu, or the launcher. Menus, messages and radio voices follow the language you choose. All voice lines are pre-recorded; no speech synthesis or internet connection is needed while playing.
 
-Les contributeurs peuvent ajouter une langue en utilisant les [catalogues de traduction](locales/README.md).
+To add a language, see the [translation catalogs](locales/README.md).
 
-## Communauté et assistance
+## Help and bug reports
 
-- [Dernière version et mises à jour](https://github.com/Fritix8477/leonida-dispatch/releases).
-- [Discuter du mod et proposer des idées](https://github.com/Fritix8477/leonida-dispatch/discussions).
-- [Signaler un problème](https://github.com/Fritix8477/leonida-dispatch/issues/new/choose).
-- [Contribuer au projet](CONTRIBUTING.md).
+- [Releases](https://github.com/realxero/Leonida-First-Responder/releases)
+- [Report a problem](https://github.com/realxero/Leonida-First-Responder/issues/new/choose)
+- [Contributing](CONTRIBUTING.md)
 
-En cas de problème, précisez votre runner et les versions du mod et de VISE. Le journal `vise.log` permet de vérifier le chargement du mod. L'avertissement `host DLL: outside the host policy, refused dll="rpcrt4.dll"` provient de la couche HLE de LARP. Il apparaît également dans des [rapports de parties fonctionnelles](https://github.com/larpcity/larp/issues/4242). Les quatre plugins Leonida Dispatch n'importent pas directement cette DLL. Si le jeu bloque, joignez le journal complet `play.log` de LARP, `vise.log`, les versions de LARP et de VISE, et précisez si le même blocage survient lors du lancement du runner sans le mod. Conservez les fichiers système et la politique de chargement officielle du runner. Certains textes peuvent apparaître sans accents et quelques libellés secondaires restent en anglais.
+When reporting a problem, include your runner, the mod and VISE versions, and `vise.log`. If the game hangs, also attach LARP's full `play.log` and say whether it also hangs when you start the runner without the mod. The warning `host DLL: outside the host policy, refused dll="rpcrt4.dll"` comes from LARP's HLE layer and also shows up in working sessions; none of this mod's plugins import that DLL.
 
-Si vous appréciez le mod, n'hésitez pas à lui laisser une étoile sur GitHub !
+## Credits
 
-## Crédits et licence
+Leonida First Responder stands on the work of others:
 
-Les personnes, projets et ressources qui ont contribué au développement de Leonida Dispatch sont présentés sur la [page des crédits](https://fritix8477.github.io/leonida-dispatch/credits/).
+- **Fritix** — [Leonida Dispatch](https://github.com/Fritix8477/leonida-dispatch), the project this mod is forked from (v1.1.12-fr.3.38): the radio, career, SWAT duty, garage, backup, roadblocks, multilingual voices, launcher and plugins. See Fritix's [credits page](https://fritix8477.github.io/leonida-dispatch/credits/) for everyone who helped build it.
+- **Zockernext and contributors** — Leonida Patrol, the original GTA VI police mod that Leonida Dispatch grew from, and `leonida_native.asi`.
+- **ItsMK1 and contributors** — Florinida FR, whose interactive radio, roadblock and spike-strip ideas and roadblock model identifiers informed Leonida Dispatch.
+- **letilav0** — [VISE](https://github.com/letilav0/VISE), the mod loader and scripting framework this mod runs on.
+- **ACDevkit and the Kerosene contributors** — the inventory and weapon catalog.
+- Voice models and datasets for the radio recordings, listed in the [third-party notices](scripts/leonida_responder/third_party_notices.txt).
 
-Code sous licence [GPL-3.0](LICENSE). [Mentions des composants tiers](scripts/leonida_dispatch/third_party_notices.txt).
+LSPDFR by G17 Media was the inspiration for the feature set. No LSPDFR code or assets are used.
+
+## License
+
+[GPL-3.0](LICENSE), like Leonida Dispatch and Leonida Patrol. Third-party components and their licenses are listed in the [third-party notices](scripts/leonida_responder/third_party_notices.txt). The history of the project before the fork is in [CHANGELOG.md](CHANGELOG.md) (in French).

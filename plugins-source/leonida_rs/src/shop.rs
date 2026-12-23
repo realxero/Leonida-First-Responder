@@ -1,5 +1,5 @@
 //! Fits police parts on a car, a few per tick. Lua plans the parts and checks the result.
-//! Same natives and signatures as lib/leonida_dispatch/garage/shop.luau.
+//! Same natives and signatures as lib/leonida_responder/garage/shop.luau.
 //!
 //! lp.rs.shop.dress "<job> <car> <per tick> <op>...", op = a:ITEM (add), r:ITEM (remove),
 //! f:SLOT:ITEM (exactly this item in the slot, `-` = nothing); hex numbers.

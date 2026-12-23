@@ -2,7 +2,7 @@
 //
 // Step 3 adds op \"call\" (any native by hash, see run_call). Step 2: give an item (weapon) to any ped. Luau cannot do this itself (the give native needs a script task
 // token that only native code can fetch), so the Luau mod writes a command into its own storage file
-//   scripts/.data/leonida_dispatch.json   key "native_cmd"
+//   scripts/.data/leonida_responder.json   key "native_cmd"
 //   { "seq": 7, "op": "give", "ped": "<32 hex chars, V.hex of the 16-byte handle>", "item": "5875B5DC", "fit": "swap" }
 // and this plugin picks it up (polls the file every ~100 ms, executes each new seq once).
 // The result is visible in game state (HAS_PED_GOT_WEAPON) and in vise.log (lines "leonida_native: ...").
@@ -76,7 +76,7 @@ void resolve_paths()
         if (cut == std::wstring::npos) return;
         p.resize(cut);
     }
-    g_cmd_path = p + L"\\scripts\\.data\\leonida_dispatch.json";
+    g_cmd_path = p + L"\\scripts\\.data\\leonida_responder.json";
 }
 
 bool read_file(const std::wstring& path, std::string& out)

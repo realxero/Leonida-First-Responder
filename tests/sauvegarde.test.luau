@@ -1,6 +1,6 @@
 -- La sauvegarde du mod part une valeur a la fois : chaque ecriture fait attendre l'image.
 local T = require("vise_test")
-local store = require("leonida_dispatch/technique/store")
+local store = require("leonida_responder/technique/store")
 
 local FRAME = 1 / 40
 local KEYS = { "xp", "duty_pay", "reputation", "shift", "misconduct", "duty_mode", "on_duty_saved", "our_blips" }

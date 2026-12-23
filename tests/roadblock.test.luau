@@ -41,7 +41,7 @@ local function fixture()
         if name=="VEHICLE::IS_VEHICLE_TYRE_BURST" then return true,true end
         return true,true
     end
-    require("leonida_dispatch/renforts/roadblock")({C=C,V=V,call=native,pos=pos,valid=function(h)return locations[h]~=nil end,
+    require("leonida_responder/renforts/roadblock")({C=C,V=V,call=native,pos=pos,valid=function(h)return locations[h]~=nil end,
         hint=function()end,log=function()end,speed=function()return 22 end,on_duty=function()return true end,
         stop=function()return stop end,vehicle_of=function()return nil end,driver_of=function()return nil end,
         nearby_vehicles=function()return {} end,mark=function()return 1 end,remove_blip=function()end})

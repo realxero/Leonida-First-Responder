@@ -21,7 +21,7 @@ T.test("radio: changer sa touche d'ouverture en jeu sans launcher", function()
     T.wait(100)
     T.press("F8")
     T.wait(300)
-    T.equal(T.storage_read("leonida_dispatch").keybinds.radio, "F8")
+    T.equal(T.storage_read("leonida_responder").keybinds.radio, "F8")
     for _ = 1, 3 do
         T.pad_press("B")
         T.wait(150)

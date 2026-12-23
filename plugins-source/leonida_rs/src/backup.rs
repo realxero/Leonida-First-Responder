@@ -1,6 +1,6 @@
 //! Driving of a manned backup unit: light bar, patrol and approach, pursuit, securing the lane, parking.
 //! Requesting, spawning, road points, the officer's group time, release and radio stay in
-//! lib/leonida_dispatch/renforts/backup.luau. Luau sends one step per unit after its own handle checks; we run
+//! lib/leonida_responder/renforts/backup.luau. Luau sends one step per unit after its own handle checks; we run
 //! exactly one step for it and report only what changes the unit's phase.
 use crate::common::*;
 use crate::ffi::Host;

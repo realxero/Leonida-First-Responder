@@ -12,15 +12,15 @@ tools/*
 !tools/verifier.ps1
 !tools/noms-inconnus.py
 !tools/adapter-plugin-natif.py
-scripts/leonida_dispatch/voice/lengths.txt
-scripts/leonida_dispatch/voice/*/lengths.txt
+scripts/leonida_responder/voice/lengths.txt
+scripts/leonida_responder/voice/*/lengths.txt
 
 # local dev notes (not for players)
 CLAUDE.md
 zwischenstand.md
 
 # built launcher: attached to the GitHub release, not stored in the repo
-LeonidaDispatchLauncher.exe
+LeonidaFirstResponderLauncher.exe
 *-6Mods.zip
 *-GTA6Mods.zip
 

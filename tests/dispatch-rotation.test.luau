@@ -1,5 +1,5 @@
 local T = require("vise_test")
-local new_rotation = require("leonida_dispatch/missions/dispatch_rotation")
+local new_rotation = require("leonida_responder/missions/dispatch_rotation")
 
 local function fixture(places, saved)
     local storage = saved or {}
@@ -103,7 +103,7 @@ end)
 
 T.test("dispatch: actual catalogue increases coordinated and direct pursuits without removing other calls", function()
     local original,updated={},{}
-    for _,kind in require("leonida_dispatch/missions/calls") do
+    for _,kind in require("leonida_responder/missions/calls") do
         if table.find({"traffic","dui","stolen","pursuit","pursuit_join","accident"},kind.id) then
             local old=table.clone(kind)
             if old.id=="pursuit" then old.weight=1
@@ -143,8 +143,8 @@ T.test("dispatch: nearby compatible alternative wins over a recently used distan
 end)
 
 T.test("dispatch: real SWAT catalogue chooses only high-risk calls with valid destinations", function()
-    local calls = require("leonida_dispatch/missions/calls")
-    local places = require("leonida_dispatch/missions/places")
+    local calls = require("leonida_responder/missions/calls")
+    local places = require("leonida_responder/missions/places")
     local state, allowed = nil, {}
     for _, kind in calls do
         if kind.high_risk == true or kind.shootout ~= nil then table.insert(allowed, kind) end

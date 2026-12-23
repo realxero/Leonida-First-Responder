@@ -1,7 +1,7 @@
-// Leonida Dispatch Launcher: one self-contained, custom-drawn window.
+// Leonida First Responder Launcher: one self-contained, custom-drawn window.
 // The mod files and the logo are embedded. Finds the VISE folder, installs or
 // removes the mod, sets the vise.ini values it needs and starts the game runner.
-// Silent use: LeonidaDispatchLauncher.exe -Target "D:\Game" [-Uninstall]
+// Silent use: LeonidaFirstResponderLauncher.exe -Target "D:\Game" [-Uninstall]
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,10 +21,10 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Leonida Dispatch - Fritix")]
-[assembly: AssemblyDescription("Lanceur, installation et mises à jour de Leonida Dispatch")]
-[assembly: AssemblyCompany("Fritix")]
-[assembly: AssemblyProduct("Leonida Dispatch")]
+[assembly: AssemblyTitle("Leonida First Responder - realxero")]
+[assembly: AssemblyDescription("Lanceur, installation et mises à jour de Leonida First Responder")]
+[assembly: AssemblyCompany("realxero")]
+[assembly: AssemblyProduct("Leonida First Responder")]
 [assembly: AssemblyInformationalVersion("@VERSION@")]
 
 // config.txt holds one key=value per line. Versions before the change of name kept it in another folder:
@@ -32,7 +32,7 @@ using System.Windows.Forms;
 static class LauncherConfig
 {
     static readonly string Root = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-    public static readonly string WritePath = Path.Combine(Root, "LeonidaDispatchLauncher", "config.txt");
+    public static readonly string WritePath = Path.Combine(Root, "LeonidaFirstResponderLauncher", "config.txt");
     static readonly string Former = Path.Combine(Root, "LeonidaPatrolLauncher", "config.txt");
     public static string ReadPath { get { return File.Exists(WritePath) || !File.Exists(Former) ? WritePath : Former; } }
 }
@@ -83,7 +83,7 @@ static class LauncherLocale
 }
 static class Theme
 {
-    // Colours of the Leonida Dispatch banner: asphalt black, white lettering, electric blue.
+    // Colours of the Leonida First Responder banner: asphalt black, white lettering, electric blue.
     public static readonly Color Bg = Color.FromArgb(11, 12, 14);
     public static readonly Color Bar = Color.FromArgb(5, 6, 7);
     public static readonly Color Panel = Color.FromArgb(22, 23, 27);
@@ -606,8 +606,8 @@ public sealed class LauncherRelease
     public string html_url { get; set; }
     public ReleaseAsset[] assets { get; set; }
 
-    public const string Repo = "https://github.com/Fritix8477/leonida-dispatch";
-    const string Api = "https://api.github.com/repos/Fritix8477/leonida-dispatch/releases/latest";
+    public const string Repo = "https://github.com/realxero/Leonida-First-Responder";
+    const string Api = "https://api.github.com/repos/realxero/Leonida-First-Responder/releases/latest";
 
     static int[] Parts(string version)
     {
@@ -631,7 +631,7 @@ public sealed class LauncherRelease
     {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         var req = (HttpWebRequest)WebRequest.Create(url);
-        req.UserAgent = "LeonidaDispatch-Fritix";
+        req.UserAgent = "LeonidaFirstResponder-realxero";
         req.Timeout = 12000; req.ReadWriteTimeout = 20000;
         return req;
     }
@@ -653,7 +653,7 @@ public sealed class LauncherRelease
     {
         var prefix = Repo + "/releases/download/" + tag_name + "/";
         return (assets ?? new ReleaseAsset[0]).FirstOrDefault(a => a.name != null && a.browser_download_url != null
-            && a.name.StartsWith("LeonidaDispatchLauncher-", StringComparison.OrdinalIgnoreCase)
+            && a.name.StartsWith("LeonidaFirstResponderLauncher-", StringComparison.OrdinalIgnoreCase)
             && a.name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && a.size > 0
             && a.browser_download_url == prefix + Uri.EscapeDataString(a.name));
     }
@@ -780,14 +780,14 @@ class MainForm : Form
         new[] { "backup", LauncherLocale.T("Renforts en patrouille"), "Alt+B", LauncherLocale.T("Radio → Renforts") },
         new[] { "command", LauncherLocale.T("Donner un ordre en visant"), "Alt+G", "X" },
         new[] { "hud", LauncherLocale.T("Afficher / masquer le HUD"), "Alt+H", LauncherLocale.T("Menu F4") },
-        new[] { "lights", LauncherLocale.T("Gyrophares"), "A", LauncherLocale.T("L3 / RB + croix haut") },
-        new[] { "pattern", LauncherLocale.T("Changer le mode lumineux"), "Shift+A", LauncherLocale.T("Radio → Véhicule") },
+        new[] { "lights", LauncherLocale.T("Gyrophares"), "Q", LauncherLocale.T("L3 / RB + croix haut") },
+        new[] { "pattern", LauncherLocale.T("Changer le mode lumineux"), "Shift+Q", LauncherLocale.T("Radio → Véhicule") },
     };
     KeyRow[] keyRows = new KeyRow[KeyDefs.Length];
 
     public MainForm()
     {
-        Text = "Leonida Dispatch — Fritix";
+        Text = "Leonida First Responder — realxero";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(WinW, WinH);
@@ -891,7 +891,7 @@ class MainForm : Form
         Shown += (s, e) =>
         {
             navButtons[0].Focus();
-            Say(LauncherLocale.T("Bienvenue dans Leonida Dispatch par Fritix."));
+            Say(LauncherLocale.T("Bienvenue dans Leonida First Responder par realxero."));
             if (Target.Length == 0) StartSearch();
             else Say(LauncherLocale.T("Dossier précédent retrouvé."));
             CheckForUpdates();
@@ -972,7 +972,7 @@ class MainForm : Form
         btnSearch.Click += (s, e) => StartSearch();
         btnBrowse.Click += (s, e) => Browse();
         btnInstall.Click += (s, e) => Install();
-        btnRemove.Click += (s, e) => { if (MessageBox.Show(this, LauncherLocale.T("Désinstaller Leonida Dispatch de ce dossier ? Vos données de carrière seront conservées."), LauncherLocale.T("Désinstallation"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) Remove(); };
+        btnRemove.Click += (s, e) => { if (MessageBox.Show(this, LauncherLocale.T("Désinstaller Leonida First Responder de ce dossier ? Vos données de carrière seront conservées."), LauncherLocale.T("Désinstallation"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) Remove(); };
         btnStart.Click += (s, e) => StartGame();
         folders.TextChanged += (s, e) => UpdateState();
         folders.SelectionChangeCommitted += (s, e) => { if (IsRunner(Target) || IsVise(Target)) CfgSet("game_folder", Target); };
@@ -1031,7 +1031,7 @@ class MainForm : Form
 
     void BuildUpdates(DPanel p)
     {
-        Heading(p, LauncherLocale.T("Mises à jour"), LauncherLocale.T("Dernières versions publiques de Leonida Dispatch sur GitHub."));
+        Heading(p, LauncherLocale.T("Mises à jour"), LauncherLocale.T("Dernières versions publiques de Leonida First Responder sur GitHub."));
         var card = Card(p, 32, 98, 400, 518);
         PlaceLabel(card, LauncherLocale.T("VERSION INSTALLÉE DU LANCEUR"), fLabel, Theme.Muted, 20, 22, 360, 20);
         PlaceLabel(card, "v" + Version, fBtnBig, Theme.Text, 20, 43, 360, 28);
@@ -1097,7 +1097,7 @@ class MainForm : Form
         downloadedPath = null; downloadBar.Value = 0; downloadDetail.Text = "";
         btnHomeUpdate.Text = LauncherLocale.T("Mises à jour"); btnDownload.Text = LauncherLocale.T("Télécharger la mise à jour");
         homeLatest.Text = LauncherLocale.T("Recherche en cours…"); latestVersion.Text = LauncherLocale.T("Recherche en cours…");
-        UpdateMessage(LauncherLocale.T("Recherche des mises à jour…"), LauncherLocale.T("Connexion au dépôt Fritix8477/leonida-dispatch."), Theme.Sky);
+        UpdateMessage(LauncherLocale.T("Recherche des mises à jour…"), LauncherLocale.T("Connexion au dépôt realxero/Leonida-First-Responder."), Theme.Sky);
         var worker = new Thread(() =>
         {
             try
@@ -1196,7 +1196,7 @@ class MainForm : Form
     PBtn btnHelpLog = new PBtn(), btnHelpFolder = new PBtn(), btnHelpData = new PBtn();
     void BuildHelp(DPanel p)
     {
-        Heading(p, LauncherLocale.T("Aide et journal"), LauncherLocale.T("Retrouvez le guide d'installation, les fichiers de diagnostic et le dépôt de Fritix."));
+        Heading(p, LauncherLocale.T("Aide et journal"), LauncherLocale.T("Retrouvez le guide d'installation, les fichiers de diagnostic et le dépôt de realxero."));
         var guide = Card(p, 32, 98, 550, 252);
         PlaceLabel(guide, LauncherLocale.T("Démarrer une patrouille"), fBtnBig, Theme.Text, 20, 15, 500, 28);
         string[] titles = { LauncherLocale.T("1. Installer le mod"), LauncherLocale.T("2. Prendre son service"), LauncherLocale.T("3. Personnaliser la patrouille") };
@@ -1233,14 +1233,14 @@ class MainForm : Form
         logBox.Controls.Add(log);
 
         var community = Card(p, 598, 366, 550, 250);
-        PlaceLabel(community, LauncherLocale.T("Leonida Dispatch par Fritix"), fBtnBig, Theme.Text, 20, 15, 500, 28);
-        PlaceLabel(community, LauncherLocale.T("Projet communautaire développé et maintenu par Fritix. Vos données de carrière sont conservées lors des mises à jour."), fSub, Theme.Muted, 20, 49, 510, 76);
+        PlaceLabel(community, LauncherLocale.T("Leonida First Responder par realxero"), fBtnBig, Theme.Text, 20, 15, 500, 28);
+        PlaceLabel(community, LauncherLocale.T("Projet communautaire développé et maintenu par realxero. Vos données de carrière sont conservées lors des mises à jour."), fSub, Theme.Muted, 20, 49, 510, 76);
         var repo = new PBtn { Text = LauncherLocale.T("Guide sur GitHub"), Glyph = "\uE8A7", Font = fBtn, Kind = PBtn.K.Accent };
         repo.SetBounds(18, 134, 252, 44); repo.Click += (s, e) => OpenLink(LauncherRelease.Repo);
         var issues = new PBtn { Text = LauncherLocale.T("Signaler un problème"), Font = fBtn };
         issues.SetBounds(280, 134, 252, 44); issues.Click += (s, e) => OpenLink(LauncherRelease.Repo + "/issues");
         var credits = new PBtn { Text = LauncherLocale.T("Crédits"), Font = fBtn };
-        credits.SetBounds(18, 188, 252, 44); credits.Click += (s, e) => OpenLink("https://fritix8477.github.io/leonida-dispatch/credits/");
+        credits.SetBounds(18, 188, 252, 44); credits.Click += (s, e) => OpenLink("https://github.com/realxero/Leonida-First-Responder#credits");
         community.Controls.AddRange(new Control[] { repo, issues, credits });
     }
 
@@ -1352,7 +1352,7 @@ class MainForm : Form
     {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         var req = (HttpWebRequest)WebRequest.Create(url);
-        req.UserAgent = "LeonidaDispatch-Fritix";
+        req.UserAgent = "LeonidaFirstResponder-realxero";
         req.Timeout = 15000; req.ReadWriteTimeout = 30000;
         using (var response = req.GetResponse())
         using (var input = response.GetResponseStream())
@@ -1521,7 +1521,7 @@ class MainForm : Form
     {
         if (searching) return;
         bool vise = IsVise(Target), runner = IsRunner(Target), ok = vise || runner;
-        bool installed = vise && (File.Exists(Path.Combine(Target, "scripts", "leonida_dispatch.luau")) || File.Exists(Path.Combine(Target, "scripts", OldName + ".luau")));
+        bool installed = vise && (File.Exists(Path.Combine(Target, "scripts", "leonida_responder.luau")) || OldNames.Any(n => File.Exists(Path.Combine(Target, "scripts", n + ".luau"))));
         btnInstall.Enabled = ok && !installing;
         btnRemove.Enabled = installed && !installing;
         btnBrowse.Enabled = btnSearch.Enabled = folders.Enabled = !installing;
@@ -1543,14 +1543,22 @@ class MainForm : Form
         btnInstall.Invalidate(); btnStart.Invalidate();
     }
 
-    const string OldName = "leonida_patrol"; // name of the script, its folder and its saved data up to FR.3.36
-    static string VersionMarker(string target) { return Path.Combine(target, "scripts", "leonida_dispatch", "fritix-version.txt"); }
+    // Earlier names of the script, its folder and its saved data, newest first:
+    // Leonida Dispatch (Fritix, up to FR.3.38) and Leonida Patrol (up to FR.3.36).
+    static readonly string[] OldNames = { "leonida_dispatch", "leonida_patrol" };
+    // the newest earlier save file that exists, or null
+    static string OldStore(string dir)
+    {
+        foreach (string n in OldNames) { string f = Path.Combine(dir, n + ".json"); if (File.Exists(f)) return f; }
+        return null;
+    }
+    static string VersionMarker(string target) { return Path.Combine(target, "scripts", "leonida_responder", "version.txt"); }
     static string InstalledVersion(string target)
     {
         try
         {
             string marker = VersionMarker(target);
-            if (!File.Exists(marker)) marker = Path.Combine(target, "scripts", OldName, "fritix-version.txt");
+            foreach (string n in OldNames) if (!File.Exists(marker)) marker = Path.Combine(target, "scripts", n, "fritix-version.txt");
             return File.Exists(marker) ? File.ReadAllText(marker).Trim() : null;
         }
         catch { return null; }
@@ -1629,7 +1637,7 @@ class MainForm : Form
     // ---- install / remove ---------------------------------------------------------
     static void DeleteModFiles(string scripts)
     {
-        foreach (string name in new[] { "leonida_dispatch", OldName }) // both would run side by side
+        foreach (string name in new[] { "leonida_responder" }.Concat(OldNames)) // they would run side by side
         {
             string f = Path.Combine(scripts, name + ".luau"), d = Path.Combine(scripts, name);
             if (File.Exists(f)) File.Delete(f);
@@ -1637,18 +1645,21 @@ class MainForm : Form
         }
         string lib = Path.Combine(scripts, "lib");
         if (Directory.Exists(lib))
-            foreach (var l in Directory.GetFiles(lib, OldName + "_*.luau")) File.Delete(l); // up to FR.3.36, one flat folder
-        string modules = Path.Combine(lib, "leonida_dispatch");
-        if (Directory.Exists(modules)) Directory.Delete(modules, true);
+            foreach (var l in Directory.GetFiles(lib, "leonida_patrol_*.luau")) File.Delete(l); // up to FR.3.36, one flat folder
+        foreach (string name in new[] { "leonida_responder", "leonida_dispatch" })
+        {
+            string modules = Path.Combine(lib, name);
+            if (Directory.Exists(modules)) Directory.Delete(modules, true);
+        }
     }
 
     // Career and settings: VISE names the file after the script. An existing new file always wins.
     // The untouched original stays beside it, so a problem can never cost the career.
     static void MoveStore(string target)
     {
-        string dir = Path.Combine(target, "scripts", ".data"), now = Path.Combine(dir, "leonida_dispatch.json"), old = Path.Combine(dir, OldName + ".json");
-        if (File.Exists(now) || !File.Exists(old)) return;
-        string keep = now + ".avant-renommage";
+        string dir = Path.Combine(target, "scripts", ".data"), now = Path.Combine(dir, "leonida_responder.json"), old = OldStore(dir);
+        if (File.Exists(now) || old == null) return;
+        string keep = now + ".before-rename";
         File.Copy(old, keep, true);
         File.Copy(old, now);
         if (!File.ReadAllBytes(now).SequenceEqual(File.ReadAllBytes(old))) { File.Delete(now); throw new IOException(old); }
@@ -1739,7 +1750,7 @@ class MainForm : Form
                 // Existing saves keep their selected game language during updates.
                 if (LauncherLocale.Current != "en")
                 {
-                    string dataPath = Path.Combine(target, "scripts", ".data", "leonida_dispatch.json");
+                    string dataPath = Path.Combine(target, "scripts", ".data", "leonida_responder.json");
                     var store = StoreFile.Load(dataPath);
                     if (store != null && store.Get("language") == null)
                     {
@@ -1749,7 +1760,7 @@ class MainForm : Form
                 }
             }
             bar.Value = 1f;
-            Say(LauncherLocale.T("Leonida Dispatch est prêt. Vous pouvez lancer le jeu."));
+            Say(LauncherLocale.T("Leonida First Responder est prêt. Vous pouvez lancer le jeu."));
         }
         catch (Exception ex) { operationFailed = true; bar.Value = 0; Say(LauncherLocale.T("Échec de l'installation : ") + ex.Message); }
         finally { installing = false; UpdateState(); }
@@ -1767,7 +1778,7 @@ class MainForm : Form
             DeleteModFiles(scripts);
             SetPlugins(Path.GetFullPath(Target), false);
             bar.Value = 0;
-            Say(LauncherLocale.T("Leonida Dispatch désinstallé. Vos données de carrière sont conservées."));
+            Say(LauncherLocale.T("Leonida First Responder désinstallé. Vos données de carrière sont conservées."));
         }
         catch (Exception ex) { operationFailed = true; Say(LauncherLocale.T("Échec de la désinstallation : ") + ex.Message); }
         finally { installing = false; UpdateState(); }
@@ -1838,8 +1849,8 @@ class MainForm : Form
     {
         get
         {
-            string dir = Path.Combine(Path.GetFullPath(Target), "scripts", ".data"), now = Path.Combine(dir, "leonida_dispatch.json"), old = Path.Combine(dir, OldName + ".json");
-            return !File.Exists(now) && File.Exists(old) ? old : now;
+            string dir = Path.Combine(Path.GetFullPath(Target), "scripts", ".data"), now = Path.Combine(dir, "leonida_responder.json"), old = OldStore(dir);
+            return !File.Exists(now) && old != null ? old : now;
         }
     }
 

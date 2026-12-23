@@ -3,7 +3,7 @@ local T = require("vise_test")
 T.test("garage: old OFF livery does not remove a selected police preset", function()
     local C,V = {},{hex=function(s)return s end,unhex=function(s)return s end}
     local parts = { [0x805D8F10]=0x95751F71, [0x8AC08784]=0x9D6D6B4C, [0xFDB508CB]=0x07446F7B }
-    require("leonida_dispatch/garage/shop")({C=C,V=V,log=function()end,hint=function()end,valid=function()return true end,
+    require("leonida_responder/garage/shop")({C=C,V=V,log=function()end,hint=function()end,valid=function()return true end,
         call=function(name,_,_,slot)
             if name == "VEHICLE::_GET_CURRENT_MOD_ITEM_IN_SLOT_ON_VEHICLE" then return true,parts[slot] or 0 end
             return true,true
@@ -21,7 +21,7 @@ end)
 T.test("garage: Montagne exposes the original 22 liveries even when the slot is unreadable", function()
     local C,V = {},{hex=function(s)return s end,unhex=function(s)return s end,
         shop_offer=function() return {name="Montagne"} end,show_aim=function() end}
-    require("leonida_dispatch/garage/shop")({C=C,V=V,log=function()end,hint=function()end,valid=function()return true end,
+    require("leonida_responder/garage/shop")({C=C,V=V,log=function()end,hint=function()end,valid=function()return true end,
         call=function(name)
             if name == "VEHICLE::_GET_CURRENT_MOD_ITEM_IN_SLOT_ON_VEHICLE" then return true,0 end
             return true,true
@@ -41,7 +41,7 @@ end)
 
 T.test("garage: the service parts of the Montagne keep the livery and the paint of the chosen recipe", function()
     local C,V = {MODCMP_KEEP={0xD418625E}},{hex=function(s)return s end,unhex=function(s)return s end}
-    require("leonida_dispatch/garage/shop")({C=C,V=V,log=function()end,hint=function()end,valid=function()return true end,
+    require("leonida_responder/garage/shop")({C=C,V=V,log=function()end,hint=function()end,valid=function()return true end,
         call=function()return true,true end})
     local job = V.shop_dress_service("car","0xAB8A9425D879B1C4")
     local bar = false

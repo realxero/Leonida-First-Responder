@@ -1,5 +1,5 @@
 //! Traffic makes room for the light bar and halts at a traffic stop.
-//! Same rules, natives and signatures as lib/leonida_dispatch/gyrophares/yield.luau.
+//! Same rules, natives and signatures as lib/leonida_responder/gyrophares/yield.luau.
 //!
 //! Luau finds the cars and decides which ones may get orders (only it knows our own and deleted handles),
 //! this module decides which car gets which order. A native runs only on handles of the latest message:

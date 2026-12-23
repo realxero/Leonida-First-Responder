@@ -6,7 +6,7 @@ T.test("service: reapply police immunity even when the player ped has not change
         table.insert(calls, { name, sig, ... })
         return true, true
     end
-    require("leonida_dispatch/carriere/uniform")({
+    require("leonida_responder/carriere/uniform")({
         C = C, V = V, log = function() end, call = call,
         hint = function() end, vehicle_of = function() end, is_dead = function() return false end,
         on_duty = function() return true end,
@@ -45,7 +45,7 @@ T.test("HUD: citizen result is centered even while another dispatch message is w
     } }
     V.display_toast_title = function(value) return value end
     V.offer_toast = waiting
-    require("leonida_dispatch/affichage/hud")({ C = C, V = V, log = function() end, toasts = { waiting, result }, clock_s = function() return 100 end })
+    require("leonida_responder/affichage/hud")({ C = C, V = V, log = function() end, toasts = { waiting, result }, clock_s = function() return 100 end })
     V.draw_radio_toast(result)
     local found = false
     for _, row in drawn do
@@ -61,7 +61,7 @@ end)
 
 T.test("service: station restriction is cleared off duty and restored on departure", function()
     local C,V,calls = {},{},{}
-    require("leonida_dispatch/carriere/uniform")({C=C,V=V,log=function()end,
+    require("leonida_responder/carriere/uniform")({C=C,V=V,log=function()end,
         call=function(name,sig,...)
             table.insert(calls,{name,sig,...})
             return true, if name == "PLAYER::GET_MAX_WANTED_LEVEL" then 5 else true

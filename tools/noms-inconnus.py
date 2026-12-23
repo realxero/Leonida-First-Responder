@@ -4,7 +4,7 @@
 Un nom oublie en deplacant du code dans un module vaut nil et ne se voit qu'en jeu,
 quand la ligne s'execute : ni le validateur VISE ni le chargement ne le signalent.
 
-    python tools/noms-inconnus.py scripts/leonida_dispatch.luau scripts/lib/*.luau
+    python tools/noms-inconnus.py scripts/leonida_responder.luau scripts/lib/*.luau
 
 Sortie 1 si un nom inconnu est trouve.
 """

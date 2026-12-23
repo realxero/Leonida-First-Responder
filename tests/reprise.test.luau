@@ -6,7 +6,7 @@ local function fixture(): (any, any)
     local world: any = { stop = nil, prisoners = {}, clock = 1000 }
     local C: any = { CALLOUTS = { { id = "speeding" } }, SELF_STOP = { id = "self" }, SESSION_GAP_MS = 60000 }
     local V: any = { session_stamp = nil }
-    require("leonida_dispatch/technique/resume")({ C = C, V = V, GameUI = {}, log = vise.log, hint = function() end,
+    require("leonida_responder/technique/resume")({ C = C, V = V, GameUI = {}, log = vise.log, hint = function() end,
         call = function(name: string): (boolean, any)
             if name == "MISC::GET_GAME_TIMER" then
                 return true, world.clock

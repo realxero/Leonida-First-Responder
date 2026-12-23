@@ -21,11 +21,11 @@ T.test("rechargement: une poursuite reprend et son helicoptere est retire", func
     T.fake("ENTITY::GET_ENTITY_SPEED", "f32", 25)
     T.fake("PAD::IS_CONTROL_PRESSED", "b", false)
     T.wait(4000) -- la file d'ecriture du demarrage doit etre vide avant de toucher a la sauvegarde
-    local saved = T.storage_read("leonida_dispatch")
+    local saved = T.storage_read("leonida_responder")
     saved.on_duty_saved, saved.duty_mode, saved.session_ms, saved.callouts_enabled = true, "patrol", 0, false
     saved.work = { stop = { kind = "self", stage = "pursuit", veh = hex(T.handle(CAR)), drv = hex(T.handle(DRIVER)) } }
-    T.storage_seed("leonida_dispatch", saved)
-    T.equal(T.reload("leonida_dispatch.luau"), 1)
+    T.storage_seed("leonida_responder", saved)
+    T.equal(T.reload("leonida_responder.luau"), 1)
     T.wait(12500)
     local function pad(key: string)
         T.pad_press(key)
@@ -46,6 +46,6 @@ T.test("rechargement: une poursuite reprend et son helicoptere est retire", func
     T.wait(1500)
     T.logged("RADIO: Central : soutien aerien demande.")
     local before = T.log_count("air support: cleared")
-    T.equal(T.reload("leonida_dispatch.luau"), 1)
+    T.equal(T.reload("leonida_responder.luau"), 1)
     T.equal(T.log_count("air support: cleared"), before + 1, "l'ancienne version nettoie l'unite aerienne")
 end)

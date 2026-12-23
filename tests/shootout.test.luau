@@ -1,5 +1,5 @@
 local T = require("vise_test")
-local install = require("leonida_dispatch/missions/shootout")
+local install = require("leonida_responder/missions/shootout")
 
 local function fixture()
     local V, tasks, messages, dead = {}, {}, {}, {}

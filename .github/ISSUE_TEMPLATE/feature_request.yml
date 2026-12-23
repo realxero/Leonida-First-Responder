@@ -1,31 +1,31 @@
-name: Proposer une fonctionnalité
-description: Suggérer une amélioration de Leonida Dispatch.
+name: Suggest a feature
+description: Suggest an improvement to Leonida First Responder.
 title: "[Suggestion] "
 body:
   - type: dropdown
     id: category
     attributes:
-      label: Domaine
+      label: Area
       options:
-        - Missions et dispatch
-        - Interactions et contrôles
-        - Manette et clavier
-        - Service SWAT
-        - Véhicules, garage et armurerie
-        - Traduction et voix
+        - Callouts and dispatch
+        - Interactions and traffic stops
+        - Controller and keyboard
+        - SWAT duty
+        - Vehicles, garage and armory
+        - Translation and voices
         - Launcher
-        - Autre
+        - Other
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
-      label: Votre idée
-      description: Décrivez la fonctionnalité, son intérêt pour les joueurs et le comportement souhaité.
+      label: Your idea
+      description: Describe the feature, why players would want it, and how it should behave.
     validations:
       required: true
   - type: textarea
     id: context
     attributes:
-      label: Contexte ou exemples
-      description: Vous pouvez ajouter des captures et des exemples de scénarios.
+      label: Context or examples
+      description: Screenshots and example scenarios are welcome.

@@ -1,6 +1,6 @@
 //! The locker room's native work: weapons off, armour, first aid, ammo, the patrol car (repair, fuel, bring)
 //! and the pump check. Money, menus, weapon hand-out (leonida_native reads VISE storage) stay in
-//! lib/leonida_dispatch/carriere/locker.luau. Same natives, signatures and log texts as there.
+//! lib/leonida_responder/carriere/locker.luau. Same natives, signatures and log texts as there.
 //!
 //! lp.rs.locker.clear "<ped> <why>"
 //! lp.rs.locker.kit "<job> <ped> <armour 0|1> <heal 0|1> <ammo key:qty,...|->" (job 0 = no answer wanted)

@@ -8,7 +8,7 @@ local function fixture()
     V.delete_entity = function(h) deleted[h] = true end
     V.group_release = function() group_released = true; V.group_ped = nil end
     V.ai = function(_, name) table.insert(tasks, name); return true end
-    require("leonida_dispatch/renforts/backup")({C=C,V=V,log=function()end,hint=function()end,
+    require("leonida_responder/renforts/backup")({C=C,V=V,log=function()end,hint=function()end,
         call=function(name) table.insert(tasks, name); return true,true end,
         valid=function(h)return h ~= nil and not deleted[h] end,
         pos=function()return 0,0,0 end,clock=function()return 0 end,stop=function()return nil end,

@@ -97,7 +97,7 @@ def font_assets(catalogs, font_path, license_path):
     for values in catalogs.values():
         for source, target in values.items():
             extended.update(ord(c) for c in source + target if ord(c) >= 32)
-    folder = ROOT / "scripts" / "leonida_dispatch" / "locale"
+    folder = ROOT / "scripts" / "leonida_responder" / "locale"
     glyph_folder = folder / "glyphs"
     glyph_folder.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(license_path, folder / "OFL.txt")
@@ -131,7 +131,7 @@ def font_assets(catalogs, font_path, license_path):
     for code, values in sorted(metrics.items()):
         lines.append(f"    [{code}] = {{ {', '.join(map(str, values))} }},")
     lines.extend(["} }", ""])
-    (ROOT / "scripts/lib/leonida_dispatch/langues/locale_glyphs.luau").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    (ROOT / "scripts/lib/leonida_responder/langues/locale_glyphs.luau").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"{len(metrics)} glyphs, {page} atlas page(s)")
 
 
@@ -144,15 +144,15 @@ def main():
     for code, suffix in LANGUAGES.items():
         values = json.loads((ROOT / "locales" / f"{code}.json").read_text(encoding="utf-8"))
         catalogs[code] = values
-        path = ROOT / "scripts/lib/leonida_dispatch/langues" / f"lang_{suffix}.luau"
+        path = ROOT / "scripts/lib/leonida_responder/langues" / f"lang_{suffix}.luau"
         pack(values, path)
         print(f"{code}: {len(values)} messages, {path.stat().st_size} bytes")
     registry_lines = ["-- Generated from locales/languages.json.", "return {"]
     for item in REGISTRY:
         registry_lines.append("    { id = " + lua(item["id"]) + ", name = " + lua(item["name"]) +
-                              ", load = function() return require(" + lua("leonida_dispatch/langues/lang_" + item["suffix"]) + ") end },")
+                              ", load = function() return require(" + lua("leonida_responder/langues/lang_" + item["suffix"]) + ") end },")
     registry_lines.extend(["}", ""])
-    (ROOT / "scripts/lib/leonida_dispatch/langues/languages.luau").write_text("\n".join(registry_lines), encoding="utf-8", newline="\n")
+    (ROOT / "scripts/lib/leonida_responder/langues/languages.luau").write_text("\n".join(registry_lines), encoding="utf-8", newline="\n")
     launcher_catalogs = {}
     for item in REGISTRY:
         code = item["id"]
@@ -170,11 +170,11 @@ def main():
         "    public static readonly string[] Names = { " + names + " };\n}\n", encoding="utf-8-sig")
     manifest = ROOT / "mods.json"
     values = json.loads(manifest.read_text(encoding="utf-8"))
-    values["files"] = [name for name in values["files"] if not name.startswith("scripts/lib/leonida_dispatch/langues/lang_")]
-    required = ["scripts/lib/leonida_dispatch/langues/languages.luau", "scripts/lib/leonida_dispatch/langues/locale.luau",
-                "scripts/lib/leonida_dispatch/langues/locale_font.luau", "scripts/lib/leonida_dispatch/langues/locale_glyphs.luau",
-                "scripts/leonida_dispatch/locale/"]
-    required.extend("scripts/lib/leonida_dispatch/langues/lang_" + suffix + ".luau" for suffix in LANGUAGES.values())
+    values["files"] = [name for name in values["files"] if not name.startswith("scripts/lib/leonida_responder/langues/lang_")]
+    required = ["scripts/lib/leonida_responder/langues/languages.luau", "scripts/lib/leonida_responder/langues/locale.luau",
+                "scripts/lib/leonida_responder/langues/locale_font.luau", "scripts/lib/leonida_responder/langues/locale_glyphs.luau",
+                "scripts/leonida_responder/locale/"]
+    required.extend("scripts/lib/leonida_responder/langues/lang_" + suffix + ".luau" for suffix in LANGUAGES.values())
     for name in required:
         if name not in values["files"]: values["files"].append(name)
     manifest.write_text(json.dumps(values, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

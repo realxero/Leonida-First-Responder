@@ -1,5 +1,5 @@
 //! The F4 teleport: jump, hold still while the ground loads, let go.
-//! Same natives and signatures as lib/leonida_dispatch/technique/teleport.luau.
+//! Same natives and signatures as lib/leonida_responder/technique/teleport.luau.
 use crate::common::*;
 use crate::ffi::Host;
 

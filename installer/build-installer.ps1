@@ -1,4 +1,4 @@
-# Builds LeonidaDispatchLauncher.exe (one self-contained window, mod files + logo embedded).
+# Builds LeonidaFirstResponderLauncher.exe (one self-contained window, mod files + logo embedded).
 # Needs only the .NET Framework compiler that ships with Windows.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -36,7 +36,7 @@ $cs = (Get-Content (Join-Path $PSScriptRoot "Installer.cs") -Raw -Encoding UTF8)
 $csPath = Join-Path $tmp "Installer.cs"
 [IO.File]::WriteAllText($csPath, $cs, (New-Object Text.UTF8Encoding($true)))
 $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-$out = Join-Path $root "LeonidaDispatchLauncher.exe"
+$out = Join-Path $root "LeonidaFirstResponderLauncher.exe"
 $refs = @("/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll", "/r:System.Web.Extensions.dll")
 $viseZip = Join-Path $PSScriptRoot "vise-bundle.zip"
 if (-not (Test-Path $viseZip)) { throw "installer\vise-bundle.zip is missing (the VISE Runner Bundle zip, see CONTRIBUTING.md)" }

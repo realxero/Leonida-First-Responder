@@ -17,7 +17,7 @@ T.test("radio: prise de service classique et refus effectif d'un appel", functio
     pad("A") -- Go on duty
     pad("A") -- Patrol
     T.wait(600)
-    T.equal(T.storage_read("leonida_dispatch").duty_mode, "patrol")
+    T.equal(T.storage_read("leonida_responder").duty_mode, "patrol")
     pad("B") -- Return to the root, without rebuilding the radio
     pad("DPAD_DOWN")
     pad("DPAD_DOWN")
