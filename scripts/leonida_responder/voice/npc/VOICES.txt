@@ -1,0 +1,5 @@
+NPC voices generated with Piper (https://github.com/rhasspy/piper).
+m_joe: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium  licence: * License: CC0 / Finetuned from the rdh base model (medium quality; nl_BE, one Flemish speaker, CC0), with MRD and SDP.
+m_norman: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/norman/medium  licence: * License: public domain
+f_kristin: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/kristin/medium  licence: * License: public domain
+f_hifi92: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/hifi_tts_92/medium  licence: * License: CC BY 4.0 (Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA Corporation)
