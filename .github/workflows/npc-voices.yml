@@ -1,0 +1,47 @@
+# Spoken NPC lines: locales/npc-lines.json (tools/npc-lines.py) -> Piper clips under scripts/leonida_responder/voice/npc
+# and their lengths in scripts/lib/leonida_responder/radio/npc_voice_lines.luau, committed back to the branch.
+name: NPC voices
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - locales/npc-lines.json
+      - tools/build-npc-voices.py
+      - .github/workflows/npc-voices.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: npc-voices
+  cancel-in-progress: false
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: .piper-models
+          key: piper-models-${{ hashFiles('tools/build-npc-voices.py') }}
+      - name: Piper and the audio tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          python -m pip install --quiet piper-tts numpy soundfile
+      - name: Make the clips
+        run: python tools/build-npc-voices.py --models .piper-models
+      - name: Commit the clips
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add scripts/leonida_responder/voice/npc scripts/lib/leonida_responder/radio/npc_voice_lines.luau
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "NPC voices: clips for locales/npc-lines.json (CI)"
+          git pull --rebase --quiet origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

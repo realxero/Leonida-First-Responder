@@ -22,6 +22,7 @@ return function(M: any)
 
     V.face_cam_enabled = V.store.get("face_cam") ~= false
     local cam: number? = nil
+    local photo_for: any = nil -- the record whose ID photo is taken during this close-up
     local left = 0.0
 
     local function head(ped: string): (number?, number?, number?)
@@ -36,6 +37,7 @@ return function(M: any)
     end
 
     function V.end_face_cam(now: boolean?)
+        photo_for = nil
         if cam == nil then return end
         native("CAMERA::RENDER_SCRIPT_CAMS", "b,b,i32,b,b,i32->", false, not now, C.FACE_CAM_EASE_MS, true, false, 0)
         native("CAMERA::SET_CAM_ACTIVE", "i32,b->", cam, false)
@@ -43,8 +45,8 @@ return function(M: any)
         cam = nil
     end
 
-    -- ped: the person whose license is shown; me: the officer
-    function V.face_cam(ped: string?, me: string?)
+    -- ped: the person whose license is shown; me: the officer; r: their record (an ID photo is taken: affichage/photo.luau)
+    function V.face_cam(ped: string?, me: string?, r: any?)
         if not V.face_cam_enabled or cam ~= nil or ped == nil or me == nil or not valid(ped) then return end
         local hx, hy, hz = head(ped)
         local ox, oy, oz = head(me)
@@ -66,6 +68,7 @@ return function(M: any)
             return
         end
         cam, left = made, C.FACE_CAM_S
+        photo_for = r
         native("CAMERA::SET_CAM_ACTIVE", "i32,b->", made, true)
         native("CAMERA::RENDER_SCRIPT_CAMS", "b,b,i32,b,b,i32->", true, true, C.FACE_CAM_EASE_MS, true, false, 0)
         log(string.format("face cam: on, %.1f m between them", len + dz))
@@ -75,6 +78,10 @@ return function(M: any)
     function V.update_face_cam(dt: number)
         if cam == nil then return end
         left -= dt
+        if photo_for ~= nil and C.FACE_CAM_S - left >= (C.PHOTO_AFTER_S or 1.0) then
+            if V.request_photo ~= nil then V.request_photo(photo_for) end
+            photo_for = nil
+        end
         if left <= 0 then V.end_face_cam(false) end
     end
 

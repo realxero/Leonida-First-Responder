@@ -384,6 +384,7 @@ C.CONTROLS = {
     decline = { "Alt+N", "LB + D-pad Left" },
     stop = { "Alt+R", "D-pad Left" },
     talk = { "Alt+R", "Y" },
+    computer = { "Alt+C", "RB + D-pad Down" },
     finish = { "Alt+X", "LB + D-pad Left" },
     transport = { "Alt+T", "RB + D-pad Right" },
     lights = { "Q", "L3" },
@@ -1468,7 +1469,72 @@ V.menu_next = nil
 require("leonida_responder/controles/interactions")({ C = C, V = V, call = call, hint = hint, valid = valid, pos = pos, is_dead = is_dead,
     vehicle_of = vehicle_of, player_ped = player_ped, dist_between = dist_between, pick = pick, remove_prompt = remove_prompt, stop = function() return stop end })
 
-local function open_talk_menu()
+-- The actions of a traffic stop: { label, enabled, run, page }. The radio's talk menu (open_talk_menu) and the
+-- in-car computer (affichage/computer.luau) both use this list; `page` names the computer's own page for an
+-- action that opens a sub menu on the radio (questions, tickets, vehicle search).
+local open_talk_menu: () -> ()
+function V.stop_actions(s: Stop): { any }
+    local r = s.record
+    local list: { any } = {
+        { label = "Demander le permis et les papiers", run = function()
+            r.checked = true
+            hint("VERIFICATION DU CONDUCTEUR", V.id_text(r), 12)
+            V.show_license(r, s.driver)
+            V.radio_id(r)
+        end },
+        { label = "Verifier la plaque", run = function() V.run_plate(r) end },
+        { label = "Poser des questions", page = "questions", run = function()
+            V.menu_next = function() V.questions_menu(s) end
+        end },
+        { label = "Test d'alcoolemie", run = function() V.breath_test(r) end },
+        { label = "Test de depistage", run = function() V.drug_test(r) end },
+        { label = "Palper le conducteur", enabled = s.driver_out, run = function() V.frisk(r) end },
+        { label = "Fouiller le vehicule", enabled = s.driver_out, page = "search", run = function()
+            V.menu_next = function() V.vehicle_search_menu(s, open_talk_menu) end
+        end },
+        { label = "Faire sortir du vehicule", enabled = not s.driver_out, run = function()
+            if V.type_stays_in(s) then
+                hint("ARRET DE CIRCULATION", r.name .. " refuse de sortir. Endommager la voiture ou les menotter.", 5)
+            else
+                V.order_out(s)
+                hint("ARRET DE CIRCULATION", r.name .. " sort de la voiture.", 5)
+            end
+        end },
+        { label = "Dresser une contravention", page = "tickets", run = function()
+            V.menu_next = function() V.citation_menu(s) end
+        end },
+        { label = if s.cuffed then "Placer en garde a vue" else "Arreter", run = function()
+            if s.cuffed then
+                finish_with_arrest(s)
+            else
+                V.cuff(s)
+                V.menu_next = open_talk_menu
+            end
+        end },
+        { label = if s.ticketed then "Terminer et laisser repartir" else "Laisser repartir", run = function()
+            finish_with_release(s)
+        end },
+        { label = V.follow_label(s), enabled = s.driver_out and not s.cuffed, run = function() V.follow_toggle(s) end },
+    }
+    if s.cuffed then
+        table.insert(list, { label = "Demander un transport de detenus", run = function() V.arrest_to_transport(s) end })
+        table.insert(list, { label = "Retirer les menottes", run = function()
+            V.uncuff(s)
+            V.menu_next = open_talk_menu
+        end })
+    end
+    for _, a in list do
+        if a.enabled == nil then a.enabled = true end
+    end
+    return list
+end
+
+-- a ticket on any stop (the computer's ticket page)
+function V.write_ticket(s: Stop, o: any)
+    finish_with_citation(s, o)
+end
+
+open_talk_menu = function()
     local s = stop
     if s == nil or s.stage ~= "stopped" or V.talk_open then
         return
@@ -1478,24 +1544,10 @@ local function open_talk_menu()
         return
     end
     -- Driver controls use the handheld radio; vehicle and foot actions retain their original callbacks.
-    local r = s.record
-    local rows = {
-        "Demander le permis et les papiers",
-        "Verifier la plaque",
-        "Poser des questions",
-        "Test d'alcoolemie",
-        "Test de depistage",
-        { text = "Palper le conducteur", enabled = s.driver_out },
-        { text = "Fouiller le vehicule", enabled = s.driver_out },
-        { text = "Faire sortir du vehicule", enabled = not s.driver_out },
-        "Dresser une contravention",
-        if s.cuffed then "Placer en garde a vue" else "Arreter",
-        if s.ticketed then "Terminer et laisser repartir" else "Laisser repartir",
-    }
-    table.insert(rows, { text = V.follow_label(s), enabled = s.driver_out and not s.cuffed })
-    if s.cuffed then
-        table.insert(rows, "Demander un transport de detenus")
-        table.insert(rows, "Retirer les menottes")
+    local actions = V.stop_actions(s)
+    local rows = {}
+    for _, a in actions do
+        table.insert(rows, if a.enabled then a.label else { text = a.label, enabled = false })
     end
     local ok, err = V.radio_dialog("CONTROLE ROUTIER", rows, {
         valid = function() return stop == s and s.stage == "stopped" end,
@@ -1506,53 +1558,8 @@ local function open_talk_menu()
             if cur == nil or cur ~= s then
                 return
             end
-            if index == 1 then
-                r.checked = true
-                hint("VERIFICATION DU CONDUCTEUR", V.id_text(r), 12)
-                V.show_license(r, s.driver)
-                V.radio_id(r)
-            elseif index == 2 then
-                V.run_plate(r)
-            elseif index == 3 then
-                V.menu_next = function()
-                    V.questions_menu(s)
-                end
-            elseif index == 4 then
-                V.breath_test(r)
-            elseif index == 5 then
-                V.drug_test(r)
-            elseif index == 6 then
-                V.frisk(r)
-            elseif index == 7 then
-                V.menu_next = function() V.vehicle_search_menu(s, open_talk_menu) end
-            elseif index == 8 then
-                if V.type_stays_in(s) then
-                    hint("ARRET DE CIRCULATION", r.name .. " refuse de sortir. Endommager la voiture ou les menotter.", 5)
-                else
-                    V.order_out(s)
-                    hint("ARRET DE CIRCULATION", r.name .. " sort de la voiture.", 5)
-                end
-            elseif index == 9 then
-                V.menu_next = function()
-                    V.citation_menu(s)
-                end
-            elseif index == 10 then
-                if s.cuffed then
-                    finish_with_arrest(s)
-                else
-                    V.cuff(s)
-                    V.menu_next = open_talk_menu
-                end
-            elseif index == 11 then
-                finish_with_release(s)
-            elseif index == 12 then
-                V.follow_toggle(s)
-            elseif index == 13 then
-                V.arrest_to_transport(s)
-            elseif index == 14 then
-                V.uncuff(s)
-                V.menu_next = open_talk_menu
-            end
+            local a = actions[index]
+            if a ~= nil and a.enabled then a.run() end
         end,
         on_cancel = function()
             V.talk_open = false
@@ -1564,11 +1571,14 @@ local function open_talk_menu()
         log("talk menu: " .. tostring(err))
     end
 end
+V.open_talk_menu = open_talk_menu
 
 
 -- Patrol HUD, messages and screen markers (drawn by the UI kit): lib/leonida_responder/affichage/hud.luau
 require("leonida_responder/commandes/device")({ C = C, V = V, log = log }) -- which hints: pad or keyboard
 require("leonida_responder/affichage/ownui")({ V = V, log = log })
+-- ID photos taken during the face close-up (needs the leonida_ui plugin): lib/leonida_responder/affichage/photo.luau
+require("leonida_responder/affichage/photo")({ C = C, V = V, log = log })
 require("leonida_responder/affichage/hud")({ C = C, V = V, log = log, toasts = toasts, clock_s = function() return clock_s end, show_hud = function() return show_hud end, icon_draws = function() return V.icon_draws end })
 
 
@@ -1576,6 +1586,10 @@ require("leonida_responder/affichage/hud")({ C = C, V = V, log = log, toasts = t
 require("leonida_responder/affichage/stop_page")({
     C = C, V = V, log = log, valid = valid, wrap = wrap, hint = hint, finish_with_arrest = finish_with_arrest,
     finish_with_citation = finish_with_citation, finish_with_release = finish_with_release, open_talk_menu = open_talk_menu,
+    stop = function(): any return stop end })
+
+-- The in-car computer for the person you stopped (Alt+C / RB + D-pad Down): lib/leonida_responder/affichage/computer.luau
+require("leonida_responder/affichage/computer")({ C = C, V = V, log = log, hint = hint,
     stop = function(): any return stop end })
 
 -- ---------------------------------------------------------------------------
@@ -2220,6 +2234,9 @@ require("leonida_responder/missions/shootout")({ V = V, log = log, call = call, 
 
 -- Personalities, bigger answer pools, more questions, running people on foot: lib/leonida_responder/controles/talk.luau
 require("leonida_responder/controles/talk")({ C = C, V = V, log = log, pick = pick, rand = rand })
+-- NPCs speak their answers (clips from tools/build-npc-voices.py): lib/leonida_responder/radio/npc_voice.luau
+require("leonida_responder/radio/npc_voice")({ C = C, V = V, log = log, call = call, valid = valid, pos = pos,
+    stop = function(): any return stop end })
 -- Animal filter (spawn interception, VISE 0.5.0): lib/leonida_responder/technique/spawn.luau
 require("leonida_responder/technique/spawn")({ C = C, V = V, log = log })
 -- Stress and warning signs before a person on foot runs: lib/leonida_responder/suspects/mind.luau
@@ -3359,6 +3376,8 @@ require("leonida_responder/radio/radio")({ C = C, V = V, log = log, GameUI = Gam
                 V.store.set("animal_filter", V.animal_filter)
             elseif value == "face_cam" then
                 V.toggle_face_cam()
+            elseif value == "npc_voice" then
+                V.toggle_npc_voice()
             elseif value == "performance" then
                 V.store.set("measure_performance", V.store.get("measure_performance") ~= true)
                 return "Journal de performances : applique au prochain lancement."
@@ -3720,6 +3739,7 @@ V.tick_body = function(dt: number)
         end
         if key_end() or (offer == nil and pad_chord("DPAD_LEFT")) then want_end = true end
         if key_transport() or pad_chord_rb("DPAD_RIGHT") then want_transport = true end
+        if V.bind_hit("computer") or pad_chord_rb("DPAD_DOWN") then V.want_computer = true end
         if V.key_backup() and on_duty then V.want_backup = true end
         if on_duty and (key_command() or (V.threat ~= nil and not vise.input.pad_is_down("LB")
                 and not vise.input.pad_is_down("RB") and vise.input.pad_just_pressed("X"))) then
@@ -4294,6 +4314,10 @@ V.tick_body = function(dt: number)
                 hint("CENTRAL", "Recherche annulee.", 4)
             end
         end
+        if V.want_computer then
+            V.want_computer = false
+            V.open_computer(me) -- affichage/computer.luau
+        end
         if want_transport then
             want_transport = false
             call_transport()
@@ -4330,6 +4354,7 @@ V.tick_body = function(dt: number)
         V.update_native(me, step)
         V.update_radar(me, step)
         V.update_events(me, step)
+        V.update_npc_voice(me, step)
         if on_duty then
             V.update_ambient(me, step)
             V.update_evidence(me, step)
@@ -4359,6 +4384,7 @@ V.tick_body = function(dt: number)
             V.calm_timer = 1.5
             V.calm_cops(me)
         end
+        V.want_computer = false
         if want_accept or want_stop or want_end or want_transport or want_callout_now or V.test ~= nil then
             V.test = nil
             hint("PATROUILLE", "Vous n'etes pas en service. Prenez d'abord votre service (" .. ctl("duty") .. ").", 4)

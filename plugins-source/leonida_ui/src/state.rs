@@ -15,6 +15,9 @@ pub enum Cmd {
 }
 
 pub static STATE: Mutex<Option<(Instant, Vec<Cmd>)>> = Mutex::new(None);
+/// an ID photo to take (`lp.ui.photo`), and the answers for the script ("path|ok|message", `lp.ui.photo_done`)
+pub static PHOTO: Mutex<Option<crate::photo::Job>> = Mutex::new(None);
+pub static PHOTO_DONE: Mutex<Vec<String>> = Mutex::new(Vec::new());
 pub static LOG: Mutex<Vec<String>> = Mutex::new(Vec::new());
 pub static STOP: AtomicBool = AtomicBool::new(false);
 pub static ALIVE: AtomicBool = AtomicBool::new(false);

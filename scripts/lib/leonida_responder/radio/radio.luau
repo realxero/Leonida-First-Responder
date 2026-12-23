@@ -30,7 +30,7 @@ return function(M: any)
         { "radio", "Ouvrir la radio" }, { "duty", "Prendre / quitter le service" },
         { "accept", "Accepter un appel" }, { "decline", "Refuser un appel" }, { "stop", "Faire ranger / interagir" },
         { "finish", "Terminer une intervention" }, { "command", "Donner un ordre" },
-        { "backup", "Renforts" }, { "transport", "Transport de detenus" },
+        { "backup", "Renforts" }, { "transport", "Transport de detenus" }, { "computer", "Ordinateur de bord (MDT)" },
         { "lights", "Gyrophares" }, { "pattern", "Mode lumineux" }, { "hud", "Afficher le HUD" },
     }
 
@@ -157,6 +157,7 @@ return function(M: any)
                 row("Generer les suspects", "toggle", "Creer des suspects pour les interventions.", true, "suspects", if C.SUSPECT_OWN then "ON" else "OFF"),
                 row("Icones des commissariats", "toggle", "Afficher les reperes des postes.", true, "icons", if s.icons then "ON" else "OFF"),
                 row("Filtrer les animaux", "toggle", "Empecher leur nouvelle apparition en service.", true, "animals", if V.animal_filter then "ON" else "OFF"),
+                row("Voix des citoyens", "toggle", "Les personnes controlees repondent a voix haute (anglais).", true, "npc_voice", if V.npc_voice_enabled then "ON" else "OFF"),
                 row("Gros plan sur le permis", "toggle", "Montrer le visage de la personne lors du controle des papiers.", true, "face_cam", if V.face_cam_enabled then "ON" else "OFF"),
                 row("Diagnostic performances", "toggle", "Activer le journal facultatif au prochain lancement.", true, "performance", if s.performance then "ON" else "OFF"),
                 row("Aide et commandes", "help", "Consulter toutes les commandes du mod.", true),

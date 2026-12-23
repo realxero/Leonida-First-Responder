@@ -94,7 +94,7 @@ return function(M: any)
     function V.show_license(r: Record, ped: string?)
         local seen = V.observations(r)
         if seen ~= nil then hint("OBSERVATION", seen, 8) end
-        if ped ~= nil and V.face_cam ~= nil then V.face_cam(ped, V.tick_me) end
+        if ped ~= nil and V.face_cam ~= nil then V.face_cam(ped, V.tick_me, r) end
         local d = V.doc_data(r)
         local first, last = string.match(r.name, "^(%S+)%s+(.+)$")
         local none = r.license == "None"
@@ -204,9 +204,14 @@ return function(M: any)
         local by = y + head_h + 18 * s
         local tx = x + pad
         if c.photo then
-            Draw.round_rect(tx, by, 100 * s, 124 * s, 8 * s, C.G_S)
-            Draw.shape("circle", tx + 30 * s, by + 18 * s, 40 * s, 44 * s, C.G_T)
-            Draw.round_rect(tx + 14 * s, by + 68 * s, 72 * s, 56 * s, 22 * s, C.G_T)
+            local pic = if V.photo_of ~= nil then V.photo_of(c.rec) else nil -- affichage/photo.luau
+            if pic ~= nil then
+                V.picture(pic, tx, by, 100 * s, 124 * s, { 255, 255, 255, 1 })
+            else
+                Draw.round_rect(tx, by, 100 * s, 124 * s, 8 * s, C.G_S)
+                Draw.shape("circle", tx + 30 * s, by + 18 * s, 40 * s, 44 * s, C.G_T)
+                Draw.round_rect(tx + 14 * s, by + 68 * s, 72 * s, 56 * s, 22 * s, C.G_T)
+            end
             tx += 120 * s
         else
             by += 2 * s
@@ -261,9 +266,14 @@ return function(M: any)
         local ty = y + band_h + 16
         if c.photo then
             local px, py = x + 18, ty
-            Draw.rect(px, py, 100, 124, { 201, 194, 178, 1 })
-            Draw.shape("circle", px + 30, py + 18, 40, 44, { 143, 135, 120, 1 })
-            Draw.round_rect(px + 14, py + 68, 72, 56, 22, { 143, 135, 120, 1 })
+            local pic = if V.photo_of ~= nil then V.photo_of(c.rec) else nil
+            if pic ~= nil then
+                V.picture(pic, px, py, 100, 124, { 255, 255, 255, 1 })
+            else
+                Draw.rect(px, py, 100, 124, { 201, 194, 178, 1 })
+                Draw.shape("circle", px + 30, py + 18, 40, 44, { 143, 135, 120, 1 })
+                Draw.round_rect(px + 14, py + 68, 72, 56, 22, { 143, 135, 120, 1 })
+            end
             tx = x + 134
         end
         local ncap = if Draw.measure(c.name, cond(22), "condensed") > x + W - tx - 16 then 17 else 22

@@ -80,6 +80,7 @@ return function(M: any)
             local text = if list ~= nil and #list > 0 then pick(list)
                 elseif guilty then "Il m'a agresse, je veux porter plainte." else "Ce n'etait qu'une dispute, personne n'a ete blesse."
             hint(p.title, text, 9)
+            if V.npc_say_text ~= nil then V.npc_say_text(p.ped, nil, text) end -- radio/npc_voice.luau
             M.add_xp(5, "declaration de l'autre partie recueillie")
             log("other party: statement, arrest reason " .. tostring(guilty))
         elseif p.said and d > C.PARTY_DROP_M then

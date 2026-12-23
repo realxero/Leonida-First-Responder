@@ -536,19 +536,10 @@ return function(M: any)
         end
     end
 
-    -- the talk menu of a stop on foot
-    function V.open_foot_menu(s: Stop)
-        if M.stop() ~= s or s.stage ~= "stopped" or V.talk_open then
-            return
-        end
-        -- "stall": the first try is waved off
-        if s.mood == "stall" and not s.mood_done then
-            s.mood_done = true
-            hint(string.upper(s.record.name), "\"Je n'ai pas besoin de te parler.\" Demandez a nouveau, fermement.", 5)
-            return
-        end
+    -- the actions of a stop on foot, as { label, run, page } (page: the in-car computer's own page for a sub menu)
+    function V.foot_actions(s: Stop): { any }
         local r = s.record
-        local actions = {
+        local actions: { any } = {
             { "Demander les papiers", function()
                 r.checked = true
                 hint("VERIFICATION D'IDENTITE", V.id_text(r), 12)
@@ -602,6 +593,27 @@ return function(M: any)
                 V.menu_next = function() V.open_foot_menu(s) end
             end })
         end
+        local list = {}
+        for _, a in actions do
+            local page = if a[1] == "Poser des questions" then "questions" elseif a[1] == "Dresser une contravention" then "tickets" else nil
+            table.insert(list, { label = a[1], run = a[2], page = page, enabled = true })
+        end
+        return list
+    end
+
+    -- the talk menu of a stop on foot
+    function V.open_foot_menu(s: Stop)
+        if M.stop() ~= s or s.stage ~= "stopped" or V.talk_open then
+            return
+        end
+        -- "stall": the first try is waved off
+        if s.mood == "stall" and not s.mood_done then
+            s.mood_done = true
+            hint(string.upper(s.record.name), "\"Je n'ai pas besoin de te parler.\" Demandez a nouveau, fermement.", 5)
+            return
+        end
+        local actions = {}
+        for _, a in V.foot_actions(s) do table.insert(actions, { a.label, a.run }) end
         local rows: { any } = {}
         for _, a in actions do
             table.insert(rows, a[1])

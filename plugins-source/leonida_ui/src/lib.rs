@@ -5,6 +5,7 @@
 #[allow(dead_code)]
 #[path = "../../leonida_rs/src/ffi.rs"]
 mod ffi;
+mod photo;
 mod render;
 mod state;
 
@@ -47,6 +48,13 @@ unsafe extern "C" fn on_tick(_user: *mut c_void, _dt: f64) {
     for line in lines {
         log(s.host, &line);
     }
+    let done = std::mem::take(&mut *state::lock(&state::PHOTO_DONE));
+    if let Some(f) = s.host.emit_event {
+        for line in done {
+            let payload = format!("\"{}\"", line.replace(['"', '\\'], " "));
+            unsafe { f(s.host.ctx, Str::new("lp.ui.photo_done"), Str::new(&payload), EMIT_DEFERRED) };
+        }
+    }
     // a dead renderer must not leave the menu invisible: the script draws it again
     static GONE: AtomicBool = AtomicBool::new(false);
     if !state::ALIVE.load(Relaxed)
@@ -70,6 +78,12 @@ unsafe extern "C" fn on_event(_user: *mut c_void, name: Str, payload: Str) {
     } else if name == "lp.ui.frame" {
         // a JSON string without escapes: strip the quotes
         state::set(state::parse(payload.trim_matches('"')));
+    } else if name == "lp.ui.photo" {
+        let job = payload.trim_matches('"');
+        match photo::parse(job) {
+            Some(j) => *state::lock(&state::PHOTO) = Some(j),
+            None => state::lock(&state::PHOTO_DONE).push(format!("{job}|false|bad request")),
+        }
     }
 }
 
@@ -98,7 +112,7 @@ pub unsafe extern "C" fn vise_plugin_init(host: *const Host, info: *mut PluginIn
         return status;
     }
     let mut events = Vec::new();
-    for name in ["lp.rs.ping", "lp.ui.frame"] {
+    for name in ["lp.rs.ping", "lp.ui.frame", "lp.ui.photo"] {
         let mut handle = Handle::default();
         let status = unsafe { subscribe(host.ctx, Str::new(name), on_event, std::ptr::null_mut(), &mut handle) };
         if status != OK {

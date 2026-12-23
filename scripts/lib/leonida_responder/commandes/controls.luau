@@ -4,6 +4,7 @@ return function(M: any)
     C.KEYBIND_DEFAULTS = {
         radio = "F6", duty = "Alt+P", accept = "Alt+Y", decline = "Alt+N", stop = "Alt+R", finish = "Alt+X",
         backup = "Alt+B", transport = "Alt+T", command = "Alt+G", hud = "Alt+H", lights = "Q", pattern = "Shift+Q",
+        computer = "Alt+C",
     }
 
     C.CHORD_KEYS = { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U",

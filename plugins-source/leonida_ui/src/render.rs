@@ -337,7 +337,32 @@ fn serve(hwnd: HWND) -> Res<()> {
     let mut gfx: Option<Gfx> = None;
     let mut shown: Option<(Vec<Cmd>, (i32, i32, i32, i32))> = None;
     let (mut frames, mut spent) = (0u32, Duration::ZERO);
+    let folder = picture_folder()?;
+    crate::photo::tidy(&folder);
     while !STOP.load(Relaxed) {
+        // an ID photo: hide our window, let Windows show a frame or two without it, then take the picture
+        let job = state::lock(&state::PHOTO).take();
+        if let Some(job) = job {
+            unsafe {
+                let _ = ShowWindow(hwnd, SW_HIDE);
+            }
+            shown = None; // drawn again after the picture
+            std::thread::sleep(Duration::from_millis(90));
+            let answer = match game_area() {
+                None => format!("{}|false|the game window is not on screen", job.path),
+                Some((_, area)) => match crate::photo::take(&job, area, &folder) {
+                    Ok(()) => format!("{}|true|ok", job.path),
+                    Err(e) => format!("{}|false|{e}", job.path),
+                },
+            };
+            // a new file: drop a stale picture of that name so the next draw loads it
+            if let Some(g) = &mut gfx {
+                g.pictures.remove(&job.path);
+            }
+            state::note(format!("leonida_ui: photo {answer}"));
+            state::lock(&state::PHOTO_DONE).push(answer);
+            continue;
+        }
         unsafe {
             let mut msg = MSG::default();
             while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {

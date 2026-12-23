@@ -98,9 +98,12 @@ return function(M: any)
     local function style(r: Record, text: string): string
         local P = C.PERSONAS[persona_of(r)]
         local tr = if V.locale ~= nil then V.locale.text else function(value) return value end
-        local out = tr(pick(P.pre)) .. tr(text)
+        local pre = pick(P.pre)
+        local tail = if P.tail ~= nil then pick(P.tail) else ""
+        r.last_pieces = { pre, text, tail } -- spoken by radio/npc_voice.luau
+        local out = tr(pre) .. tr(text)
         if P.tail ~= nil then
-            out ..= tr(pick(P.tail))
+            out ..= tr(tail)
         end
         local tell = pick(P.tell)
         if tell == "" and r.nervous and rand() < 0.5 then
