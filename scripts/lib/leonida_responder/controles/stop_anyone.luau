@@ -78,6 +78,30 @@ return function(M: any)
         return true
     end
 
+    -- show the badge: a person you are walking up to stops (a guilty one may run instead); anyone else in front of
+    -- you is stopped as by the stop key
+    C.BADGE_M = 15
+    C.BADGE_RUN = 0.35 -- chance someone with something to hide runs when they see the badge
+    function V.flash_badge(me: string): string
+        local s = M.stop()
+        if s ~= nil and s.foot and s.stage == "locate" and valid(s.driver) and dist_between(me, s.driver) <= C.BADGE_M then
+            local r = s.record
+            local guilty = r.warrant == true or r.crime_arrest == true or (r.carry ~= nil and r.carry.arrest)
+            if guilty and M.rand() < C.BADGE_RUN then
+                s.foot_flee = true -- suspects/foot.luau: they bolt as you come closer
+                log("badge: " .. r.name .. " sees the badge and gets ready to run")
+                return "La personne voit votre insigne et regarde autour d'elle..."
+            end
+            V.foot_contact(s, me)
+            log("badge: " .. r.name .. " stops")
+            return "La personne voit votre insigne et s'arrete."
+        end
+        if s == nil and V.stop_anyone(me) then
+            return "Police ! Vous montrez votre insigne."
+        end
+        return "Personne a qui montrer votre insigne."
+    end
+
     -- every tick on duty: a gun held on someone for a moment stops them
     function V.update_gunpoint(me: string, dt: number)
         local A = V.aim_helpers

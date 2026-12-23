@@ -121,6 +121,12 @@ return function(M: any)
                 k[f] = def[f]
             end
         end
+        if def.voice ~= nil then -- a built-in dispatch clip to borrow, e.g. "shoplift" or "disturbance_2"
+            if type(def.voice) ~= "string" or not string.match(def.voice, "^[%w_]+$") or #def.voice > 40 then
+                return nil, where .. ": voice must be a clip name such as shoplift or disturbance_2"
+            end
+            k.voice = def.voice
+        end
         if def.far ~= nil then
             if type(def.far) ~= "boolean" then return nil, where .. ": far must be true or false" end
             k.far = def.far
@@ -389,7 +395,8 @@ return function(M: any)
     function V.api_tick(dt: number)
         relocalize()
         local k = M.busy_kind()
-        if k ~= nil and (k.id == "self" or k.id == "self_foot") then k = nil end -- a stop you started yourself is not a call
+        -- a stop you started yourself, or one that came from an ambient event, is not a call
+        if k ~= nil and (k.id == "self" or k.id == "self_foot" or string.sub(k.id, 1, 4) == "amb_") then k = nil end
         if k ~= current then
             if current ~= nil then
                 emit("call_ended", { id = current.id, title = current.title, pack = current.pack, seconds = math.floor(started) })

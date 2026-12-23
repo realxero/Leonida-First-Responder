@@ -2329,5 +2329,22 @@
   "Plaque {1}. Mandat : {2}.": "Plate {1}. Warrant: {2}.",
   "En fuite a pied. Mandat : {1}.": "Last seen on foot. Warrant: {1}.",
   "Vous perdez le suspect de vue ! Rattrapez-le dans les {1} secondes.": "You're losing sight of the suspect! Catch up within {1} seconds.",
-  "Le conducteur semble a bout et ralentit.": "The driver looks worn out and slows down."
+  "Le conducteur semble a bout et ralentit.": "The driver looks worn out and slows down.",
+  "Une voiture grille les feux rouges devant vous.": "A car is running red lights ahead.",
+  "Une voiture roule bien trop vite.": "A car is speeding.",
+  "Une voiture roule de facon dangereuse.": "A car is driving carelessly.",
+  "{1} Arretez-la.": "{1} Pull it over.",
+  "Deux personnes se battent devant vous.": "Two people are fighting ahead of you.",
+  "Au voleur ! Quelqu'un vient d'arracher un sac pres de vous.": "Thief! Someone just snatched a bag near you.",
+  "Une personne ivre importune les passants.": "A drunk person is bothering passers-by.",
+  "un sac a main vole": "a stolen handbag",
+  "SUR LE TERRAIN": "ON PATROL",
+  "{1} Approchez-vous pour intervenir.": "{1} Get close to step in.",
+  "intervention sur le terrain": "stepped in on patrol",
+  "Montrer l'insigne": "Show badge",
+  "Arreter la personne devant vous ou celle que vous approchez.": "Stop the person in front of you, or the one you're walking up to.",
+  "La personne voit votre insigne et regarde autour d'elle...": "The person sees your badge and looks around...",
+  "La personne voit votre insigne et s'arrete.": "The person sees your badge and stops.",
+  "Police ! Vous montrez votre insigne.": "Police! You show your badge.",
+  "Personne a qui montrer votre insigne.": "Nobody to show your badge to."
 }

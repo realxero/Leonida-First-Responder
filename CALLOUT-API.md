@@ -44,6 +44,7 @@ Any text can be a string or one text per language: `{ en = "...", fr = "...", es
 | `title` | text, up to 80 bytes | The call's name in the offer, the radio list and hints |
 | `brief` | text, up to 240 bytes | What dispatch says when offering it |
 | `more` | list of up to 4 texts | Other ways dispatch can say it |
+| `voice` | a built-in clip name, e.g. `shoplift`, `drunk`, `fugitive`, `disturbance_2` | The dispatch voice line played with the offer; without it the offer is text only |
 | `weight` | 0-10, default 1 | How often it comes up compared to other calls |
 | `day`, `night` | 0-10 | Weight factor by the game clock (night is 21:00-5:00) |
 | `flee` | 0-1 | Chance the suspect does not simply comply |

@@ -127,6 +127,7 @@ function V.search_tick(s: Stop, me: string, dt: number)
     if r.contraband ~= nil and r.spot == job.area then
         r.searched = true
         V.result("RECHERCHE", "Vous avez trouve " .. r.contraband.text .. " dans la voiture.")
+        if V.evidence_found ~= nil then V.evidence_found(r, "car") end -- affichage/evidence.luau
     elseif r.contraband == nil and r.areas.driver and r.areas.passenger and r.areas.rear and r.areas.trunk then
         r.searched = true
         V.result("RECHERCHE", "Rien d'illegal dans la voiture.")

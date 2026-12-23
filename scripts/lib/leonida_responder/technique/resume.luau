@@ -95,6 +95,9 @@ return function(M: any)
             end
         end
         if id == "self_foot" and C.SELF_FOOT ~= nil then return C.SELF_FOOT end
+        for _, a in C.AMBIENT or {} do -- a stop that came from an ambient event (missions/ambient.luau)
+            if a.kind.id == id then return a.kind end
+        end
         return C.SELF_STOP
     end
 

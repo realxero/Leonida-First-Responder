@@ -2329,5 +2329,22 @@
   "Plaque {1}. Mandat : {2}.": "Plaque {1}. Mandat : {2}.",
   "En fuite a pied. Mandat : {1}.": "En fuite a pied. Mandat : {1}.",
   "Vous perdez le suspect de vue ! Rattrapez-le dans les {1} secondes.": "Vous perdez le suspect de vue ! Rattrapez-le dans les {1} secondes.",
-  "Le conducteur semble a bout et ralentit.": "Le conducteur semble a bout et ralentit."
+  "Le conducteur semble a bout et ralentit.": "Le conducteur semble a bout et ralentit.",
+  "Une voiture grille les feux rouges devant vous.": "Une voiture grille les feux rouges devant vous.",
+  "Une voiture roule bien trop vite.": "Une voiture roule bien trop vite.",
+  "Une voiture roule de facon dangereuse.": "Une voiture roule de facon dangereuse.",
+  "{1} Arretez-la.": "{1} Arretez-la.",
+  "Deux personnes se battent devant vous.": "Deux personnes se battent devant vous.",
+  "Au voleur ! Quelqu'un vient d'arracher un sac pres de vous.": "Au voleur ! Quelqu'un vient d'arracher un sac pres de vous.",
+  "Une personne ivre importune les passants.": "Une personne ivre importune les passants.",
+  "un sac a main vole": "un sac a main vole",
+  "SUR LE TERRAIN": "SUR LE TERRAIN",
+  "{1} Approchez-vous pour intervenir.": "{1} Approchez-vous pour intervenir.",
+  "intervention sur le terrain": "intervention sur le terrain",
+  "Montrer l'insigne": "Montrer l'insigne",
+  "Arreter la personne devant vous ou celle que vous approchez.": "Arreter la personne devant vous ou celle que vous approchez.",
+  "La personne voit votre insigne et regarde autour d'elle...": "La personne voit votre insigne et regarde autour d'elle...",
+  "La personne voit votre insigne et s'arrete.": "La personne voit votre insigne et s'arrete.",
+  "Police ! Vous montrez votre insigne.": "Police ! Vous montrez votre insigne.",
+  "Personne a qui montrer votre insigne.": "Personne a qui montrer votre insigne."
 }

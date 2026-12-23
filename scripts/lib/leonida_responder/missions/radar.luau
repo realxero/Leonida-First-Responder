@@ -119,9 +119,9 @@ return function(M: any)
     -- random events
     -- ---------------------------------------------------------------------------
     C.EVENTS = {
-        { id = "redlight", text = "A car is running red lights ahead.", speed = 14.0, xp = 30 },
-        { id = "speed", text = "A car is speeding.", speed = 24.0, xp = 35 },
-        { id = "reckless", text = "A car is driving carelessly.", speed = 18.0, xp = 40 },
+        { id = "redlight", text = "Une voiture grille les feux rouges devant vous.", speed = 14.0, xp = 30 },
+        { id = "speed", text = "Une voiture roule bien trop vite.", speed = 24.0, xp = 35 },
+        { id = "reckless", text = "Une voiture roule de facon dangereuse.", speed = 18.0, xp = 40 },
     }
     V.event = nil :: any
     V.ev_timer = 30.0
@@ -183,7 +183,7 @@ return function(M: any)
         V.event = { def = def, car = c.h, drv = c.drv, t = 0.0, blip = follow_blip(c.h, C.COLOR_YELLOW, "radar_hit"), re = 6.0 }
         V.plate_of(c.h)
         log(string.format("event: %s started, car %.0f m away", def.id, c.d))
-        hint("EVENEMENT DE CIRCULATION", def.text .. " Arretez-le.", 7)
+        hint("EVENEMENT DE CIRCULATION", def.text .. " Arretez-la.", 7)
     end
 
     function V.update_events(me: string, dt: number)

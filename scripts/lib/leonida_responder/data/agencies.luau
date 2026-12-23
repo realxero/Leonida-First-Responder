@@ -9,7 +9,8 @@
 --            renforts/backup_crew.luau; none = any)
 -- stations   builtin (a unique id), agency, kind, x, y, z; name and label (a game text label the map name borrows)
 --            are optional: without them the station takes the name of the nearest impound lot's area
--- impounds   place, label (game text label hash), x, y (VISE world POI catalog)
+-- impounds   place, label (game text label hash), x, y (VISE world POI catalog), agency (whose area it is: backup
+--            and radio badges follow the nearest station or impound lot, so the whole map has an agency)
 return {
     agencies = {
         { id = "klpd", name = "Key Lento Police Department", short = "KLPD", kind = "police", backup = "kalaga",
@@ -28,6 +29,12 @@ return {
             uniforms = { "Leonard Sheriff Patrol", "Leonard Sheriff Marine", "Leonard Sheriff Pilot" } },
         { id = "uscg", name = "Southwind National Coast Guard", short = "USCG", kind = "police", backup = "kalaga",
             uniforms = { "Key Lento Marine" } },
+        { id = "vdpd", name = "Vice-Dale Police Department", short = "VDPD", kind = "police", backup = "vice_dale",
+            uniforms = { "Vice City Patrol" } },
+        { id = "lhp", name = "Leonida Highway Patrol", short = "LHP", kind = "police", backup = "leonida",
+            uniforms = { "Leonard Sheriff Patrol" } },
+        { id = "pgpd", name = "Port Gellhorn Police Department", short = "PGPD", kind = "police",
+            uniforms = { "KC Patrol" } },
         { id = "noose", name = "NOOSE", short = "NOOSE", kind = "police",
             uniforms = { "NOOSE SWAT - lourd", "NOOSE SWAT - leger" } },
     },
@@ -43,16 +50,16 @@ return {
         { builtin = "hamlet_pd", agency = "hpd", kind = "police", x = -2662.40, y = -3541.31, z = 10.45 },
     },
     impounds = {
-        { place = "Ambrosia", label = 0x6D169DCE, x = -2888.3, y = 4299.7 },
-        { place = "Capri", label = 0x293960CF, x = -7095.4, y = 248.7 },
-        { place = "Hamlet", label = 0x1A2BB80F, x = -2678.0, y = -3583.6 },
-        { place = "Key Lento", label = 0x89928CB0, x = -2779.9, y = -6201.7 },
-        { place = "Leonard County", label = 0x49D69AD9, x = 146.1, y = 4096.9 },
-        { place = "Leonida", label = 0xD3BDF462, x = -2546.4, y = 7919.4, full = "Leonida Highway Patrol" },
-        { place = "Port Gellhorn", label = 0xBBCE07EB, x = -6246.4, y = 3168.4 },
-        { place = "Vice Beach", label = 0x0BFA5526, x = 1344.9, y = 2573.6 },
-        { place = "Vice Beach", label = 0x1765E4E1, x = 1464.0, y = 381.6 },
-        { place = "Vice City", label = 0x6F84BD46, x = -1253.7, y = -1382.9 },
-        { place = "Vice-Dale", label = 0x1AFC6C9A, x = -743.0, y = 719.2 },
+        { place = "Ambrosia", label = 0x6D169DCE, x = -2888.3, y = 4299.7, agency = "lcso" },
+        { place = "Capri", label = 0x293960CF, x = -7095.4, y = 248.7, agency = "mcso" },
+        { place = "Hamlet", label = 0x1A2BB80F, x = -2678.0, y = -3583.6, agency = "hpd" },
+        { place = "Key Lento", label = 0x89928CB0, x = -2779.9, y = -6201.7, agency = "klpd" },
+        { place = "Leonard County", label = 0x49D69AD9, x = 146.1, y = 4096.9, agency = "lcso" },
+        { place = "Leonida", label = 0xD3BDF462, x = -2546.4, y = 7919.4, full = "Leonida Highway Patrol", agency = "lhp" },
+        { place = "Port Gellhorn", label = 0xBBCE07EB, x = -6246.4, y = 3168.4, agency = "pgpd" },
+        { place = "Vice Beach", label = 0x0BFA5526, x = 1344.9, y = 2573.6, agency = "vbpd" },
+        { place = "Vice Beach", label = 0x1765E4E1, x = 1464.0, y = 381.6, agency = "vbpd" },
+        { place = "Vice City", label = 0x6F84BD46, x = -1253.7, y = -1382.9, agency = "vcpd" },
+        { place = "Vice-Dale", label = 0x1AFC6C9A, x = -743.0, y = 719.2, agency = "vdpd" },
     },
 }

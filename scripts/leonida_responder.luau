@@ -2172,7 +2172,7 @@ require("leonida_responder/suspects/foot")({ C = C, V = V, GameUI = GameUI, log 
     stop = function() return stop end, prisoners = function() return prisoners end })
 
 -- Stop anyone on foot, by the stop key or at gunpoint: lib/leonida_responder/controles/stop_anyone.luau
-require("leonida_responder/controles/stop_anyone")({ C = C, V = V, log = log, hint = hint, call = call, valid = valid,
+require("leonida_responder/controles/stop_anyone")({ C = C, V = V, log = log, hint = hint, call = call, valid = valid, rand = rand,
     is_dead = is_dead, vehicle_of = vehicle_of, dist_between = dist_between, pos = pos, is_cop_quiet = is_cop_quiet,
     stop = function(): any return stop end, prisoners = function(): any return prisoners end,
     busy = function(): boolean
@@ -2282,9 +2282,7 @@ function V.agency_of(s: Station?): any
     return { id = "own", name = name, short = if s.kind == "sheriff" then "SO" else "PD", kind = s.kind, uniforms = {} }
 end
 
--- going on duty: the agency of the nearest station; its uniform is worn unless you picked one in the locker
--- the agency of the station nearest to the officer: whose area this is (backup units come from it)
-function V.area_agency(me: string): any
+local function nearest_station_to(me: string): Station?
     local x, y = pos(me)
     local best, best_d = nil, math.huge
     if x ~= nil then
@@ -2293,11 +2291,34 @@ function V.area_agency(me: string): any
             if d < best_d then best, best_d = s, d end
         end
     end
-    return V.agency_of(best)
+    return best
 end
 
+-- whose area the officer is in (backup units and radio badges come from it): the nearest station, or the nearest
+-- impound lot tagged with an agency (data/agencies.luau), whichever is closer
+function V.area_agency(me: string): any
+    local x, y = pos(me)
+    if x == nil then return nil end
+    local s = nearest_station_to(me)
+    local best_d = if s ~= nil then ((x :: number) - s.x) ^ 2 + ((y :: number) - s.y) ^ 2 else math.huge
+    local lot: any = nil
+    for _, imp in C.IMPOUNDS do
+        if imp.agency ~= nil then
+            local d = ((x :: number) - imp.x) ^ 2 + ((y :: number) - imp.y) ^ 2
+            if d < best_d then lot, best_d = imp, d end
+        end
+    end
+    if lot ~= nil then
+        for _, a in C.AGENCIES do
+            if a.id == lot.agency then return a end
+        end
+    end
+    return V.agency_of(s)
+end
+
+-- going on duty: the agency of the station where you are; its uniform is worn unless you picked one in the locker
 local function take_agency(me: string)
-    local a = V.area_agency(me)
+    local a = V.agency_of(nearest_station_to(me))
     V.agency = a
     if a == nil then return end
     V.store.set("agency", a.id)
@@ -3170,6 +3191,10 @@ local function update_dispatch(dt: number)
         if not V.voice_has(kind_clip) then
             kind_clip = "kind_" .. offer.id
         end
+        if offer.voice ~= nil and not V.voice_has(kind_clip) then
+            -- a call with no clip of its own borrows one that fits (missions/calls.luau `voice`); its text stays its own
+            kind_clip, brief = "kind_" .. offer.voice, offer.brief
+        end
         local where = V.area_of(me)
         if place ~= nil and me ~= nil then
             local b = (brief:gsub(" near you%.", "."))
@@ -3271,6 +3296,7 @@ require("leonida_responder/radio/radio")({ C = C, V = V, log = log, GameUI = Gam
     action = function(id: string, value: any, me: string): string?
         if id=="roadblock" or id=="roadblock_clear" or id=="air" or id=="dismiss_units" or id=="availability" or id=="read_transmission" then return V.extra_radio_action(id,value,me)
         elseif id == "mdt_plate" or id == "mdt_entry" or id == "mdt_bolo" then return V.mdt_action(id, value)
+        elseif id == "badge" then return V.flash_badge(me) -- controles/stop_anyone.luau
         elseif id == "duty" then want_duty = true
         elseif id == "accept" then want_accept = true
         elseif id == "decline" then V.want_decline = true
@@ -3364,6 +3390,20 @@ require("leonida_responder/missions/radar")({ C = C, V = V, log = log, hint = hi
     nearby_vehicles = nearby_vehicles, is_cop_quiet = is_cop_quiet, add_xp = add_xp, free = free_vehicle_and_driver,
     on_duty = function() return on_duty end, stop = function() return stop end,
     search = function() return V.search end, offer = function() return offer end })
+
+-- Evidence markers at finds and bodies: lib/leonida_responder/affichage/evidence.luau
+require("leonida_responder/affichage/evidence")({ C = C, V = V, log = log, pos = pos, valid = valid,
+    clock = function(): number return clock_s end, stop = function(): any return stop end })
+
+-- Ambient world events on foot (fights, bag snatches, drunks): lib/leonida_responder/missions/ambient.luau
+require("leonida_responder/missions/ambient")({ C = C, V = V, log = log, hint = hint, call = call, valid = valid,
+    is_dead = is_dead, vehicle_of = vehicle_of, dist_between = dist_between, rand = rand, pick = pick,
+    follow_blip = follow_blip, move_blip = move_blip, remove_blip = remove_blip, handle_buf = handle_buf,
+    is_cop_quiet = is_cop_quiet, add_xp = add_xp,
+    stop = function(): any return stop end, prisoners = function(): any return prisoners end,
+    busy = function(): boolean
+        return V.search ~= nil or V.sp ~= nil or offer ~= nil or V.respond ~= nil or V.scene ~= nil or V.shootout ~= nil
+    end })
 
 local function update_hud(me: string)
     -- the dispatch message goes as soon as the call is taken or gone
@@ -4282,12 +4322,21 @@ V.tick_body = function(dt: number)
         V.update_backup(me, step)
         V.update_scene(me, step)
         V.update_yield(me, step)
-        V.update_gunpoint(me, step) -- stop anyone at gunpoint (controles/stop_anyone.luau)
-        V.update_bolos(me, step)
+        if on_duty then
+            V.update_gunpoint(me, step) -- stop anyone at gunpoint (controles/stop_anyone.luau)
+            V.update_bolos(me, step)
+        end
         V.update_command(me, step)
         V.update_native(me, step)
         V.update_radar(me, step)
         V.update_events(me, step)
+        if on_duty then
+            V.update_ambient(me, step)
+            V.update_evidence(me, step)
+        else
+            V.evidence_draws = {}
+            if V.ambient ~= nil then V.end_ambient("off duty") end
+        end
         V.shop_me, V.shop_dt = me, step -- done by the shop's own handler below
         MT.lap("modules")
         if V.shootout == nil then V.update_chatter(step) end

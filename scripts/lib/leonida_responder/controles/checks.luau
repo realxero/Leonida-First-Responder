@@ -382,6 +382,7 @@ return function(M: any)
         r.frisked = true
         if r.carry ~= nil then
             V.result("Fouille", "Vous avez trouve " .. r.carry.text .. ".")
+            if V.evidence_found ~= nil then V.evidence_found(r, "person") end -- affichage/evidence.luau
         else
             V.result("Fouille", "Rien sur eux.")
         end

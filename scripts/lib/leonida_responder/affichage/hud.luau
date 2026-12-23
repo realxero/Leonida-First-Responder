@@ -633,6 +633,13 @@ return function(M: any)
                 V.draw_marker_label(icon.klabel, icon.fx * W, icon.fy * H + 4)
             end
         end
+        -- evidence markers: numbered yellow tents (affichage/evidence.luau); bodies are "C1", "C2"...
+        for _, e in V.evidence_draws or {} do
+            local x, y = e.fx * W, e.fy * H
+            Draw.shape("tri_down", x - 13, y - 26, 26, 24, { 30, 30, 30, 0.9 })
+            Draw.shape("tri_down", x - 10, y - 24, 20, 19, if e.body then { 235, 235, 235, 1 } else { 245, 200, 40, 1 })
+            V.draw_marker_label(tostring(e.n), x, y + 2)
+        end
         local sd = V.suspect_draw
         if sd ~= nil and sd.fx ~= nil then
             local x, y = sd.fx * W, sd.fy * H

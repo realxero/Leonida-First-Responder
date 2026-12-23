@@ -98,6 +98,7 @@ return function(M: any)
             return {
                 row(s.interaction or "Interagir avec le citoyen", "stop", s.interaction_info or "Approchez-vous d'une personne ou faites ranger un vehicule.", s.duty),
                 row("Donner un ordre", "page", "Visez d'abord un suspect pour choisir un ordre.", s.duty and s.threat, "orders"),
+                row("Montrer l'insigne", "badge", "Arreter la personne devant vous ou celle que vous approchez.", s.duty and not s.in_car),
                 row("Transport de detenus", "transport", "Demander la prise en charge d'un detenu.", s.duty and s.prisoners > 0),
                 row("Parler a mon partenaire", "partner", "Gerer le collegue qui vous accompagne.", s.duty and s.partner),
                 row("Renvoyer le partenaire", "dismiss", "Mettre fin a la patrouille en binome.", s.duty and s.partner),

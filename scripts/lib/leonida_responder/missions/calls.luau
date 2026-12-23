@@ -6,6 +6,7 @@
 --   title, brief  what dispatch says (brief ending " near you." / " in your area."
 --                 is rewritten to name the place when the call is across the map)
 --   weight        how often it comes up compared to the others (default 1)
+--   voice         a dispatch clip to borrow when the call has none of its own: "disturbance_2" plays kind_disturbance_2
 --   flee          chance the driver does not simply comply (see moods)
 --   moods         optional exact chances { flee_early, flee_late, stall }; the rest
 --                 complies. Without it the moods come from flee.
@@ -286,7 +287,7 @@ local calls = {
         moods = { stall = 0.4 }, warrant = 0.1, contraband = 0.1,
     },
     {
-        id = "domestic", title = "Violence conjugale", weight = 1.3, night = 1.6,
+        id = "domestic", title = "Violence conjugale", weight = 1.3, night = 1.6, voice = "disturbance_2",
         on_foot = true, crime = "disturbance", arrest_chance = 0.55, other_party = true, far = false,
         brief = "Un voisin signale des cris et une dispute violente entre deux personnes pres de chez vous.",
         moods = { stall = 0.5, flee_late = 0.1 }, warrant = 0.15, contraband = 0.1,
@@ -300,7 +301,7 @@ local calls = {
         },
     },
     {
-        id = "fight", title = "Bagarre en cours", weight = 1.4, night = 1.8, day = 0.7,
+        id = "fight", title = "Bagarre en cours", weight = 1.4, night = 1.8, day = 0.7, voice = "disturbance_2",
         on_foot = true, crime = "disturbance", arrest_chance = 0.6, other_party = true, fight = true,
         brief = "Deux personnes se battent sur la voie publique.",
         places = { "bar", "gas", "shop" }, moods = { stall = 0.4, flee_early = 0.15 }, warrant = 0.15, contraband = 0.15,
@@ -313,7 +314,7 @@ local calls = {
         },
     },
     {
-        id = "burglary", title = "Cambriolage", weight = 1.2, night = 2, day = 0.6,
+        id = "burglary", title = "Cambriolage", weight = 1.2, night = 2, day = 0.6, voice = "trespass",
         on_foot = true, crime = "theft",
         brief = "Une alarme s'est declenchee et un temoin voit quelqu'un sortir par une fenetre.",
         places = { "shop", "auto", "bank" }, require_place = true,
@@ -322,7 +323,7 @@ local calls = {
         twists = { { chance = 0.35, text = "Mise a jour : le proprietaire confirme qu'il manque de l'argent et des bijoux.", record = { crime_arrest = true } } },
     },
     {
-        id = "vandalism", title = "Degradations", weight = 1.1, night = 1.7,
+        id = "vandalism", title = "Degradations", weight = 1.1, night = 1.7, voice = "disturbance",
         on_foot = true, crime = "disturbance", arrest_chance = 0.5,
         brief = "Quelqu'un tague des facades et casse des vitres.",
         places = { "shop", "gas", "auto" }, moods = { stall = 0.4, flee_early = 0.2 }, warrant = 0.1, contraband = 0.1,

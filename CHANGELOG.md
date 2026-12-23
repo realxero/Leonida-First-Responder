@@ -20,6 +20,13 @@ Phase 1 of the build plan: the core loop opened up to other modders.
   - BOLOs: a suspect who gets away gets a warrant. The radar flags their car, you're told when you pass them, and the MDT lists them. Booking them closes the BOLO.
   - Pursuit director: long chases wear drivers down, and you're warned before you lose sight of the suspect.
   - Tiered backup: units come from the agency whose area you're in, wearing its uniform, with its badge on the radio.
+- Phase 3:
+  - Ambient world events between calls: fights, bag snatches and drunks you come across on patrol. Get close and they become a stop.
+  - Dispatch voice for the new calls, borrowing fitting clips; callout packs can name a clip too. A BOLO hit on the radar is announced by voice.
+  - Show your badge (radio, Citizen): someone you're walking up to stops, though a guilty one may run.
+  - Evidence markers: numbered tents on screen where a search or frisk found something, and on bodies until the coroner takes them.
+  - Three more agencies (Vice-Dale PD, Leonida Highway Patrol, Port Gellhorn PD), and every impound area belongs to an agency, so backup and radio badges follow where you are.
+  - Traffic event messages are fully translated (English players saw "Arretez-le").
 - Earlier in this version: coroner, spike-strip and helicopter fixes, pursuit tactics, license close-up, impound and booking with an arrest report, four new callouts (domestic, fight, burglary, vandalism), and the on-board computer (MDT).
 
 ## FR 1.1.12-fr.3.38

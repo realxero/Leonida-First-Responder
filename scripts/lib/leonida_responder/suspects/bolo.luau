@@ -130,6 +130,7 @@ return function(M: any)
                 if hit ~= nil and now - b.told >= C.BOLO_REMIND_S then
                     b.told = now
                     hint("AVIS DE RECHERCHE", hit, 8)
+                    if V.say ~= nil then V.say({ "kind_fugitive" }) end -- "Wanted driver spotted. Active warrant."
                     log("bolo: hit on " .. b.name)
                 end
             end

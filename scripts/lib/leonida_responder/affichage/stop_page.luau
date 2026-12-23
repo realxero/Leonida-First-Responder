@@ -181,6 +181,7 @@ return function(M: any)
                 r.searched = true
                 local c = r.contraband
                 V.result("RECHERCHE", if c ~= nil then "Vous avez trouve " .. c.text .. " dans la voiture." else "Rien d'illegal dans la voiture.")
+                if c ~= nil and V.evidence_found ~= nil then V.evidence_found(r, "car") end
             end, done(r.searched)),
             act("Faire sortir du vehicule", function()
                 if V.type_stays_in(s) then
