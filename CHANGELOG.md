@@ -28,6 +28,11 @@ Phase 1 of the build plan: the core loop opened up to other modders.
   - Three more agencies (Vice-Dale PD, Leonida Highway Patrol, Port Gellhorn PD), and every impound area belongs to an agency, so backup and radio badges follow where you are.
   - Traffic event messages are fully translated (English players saw "Arretez-le").
 - Earlier in this version: coroner, spike-strip and helicopter fixes, pursuit tactics, license close-up, impound and booking with an arrest report, four new callouts (domestic, fight, burglary, vandalism), and the on-board computer (MDT).
+- Off the radio:
+  - In-car computer: press Alt+C (pad: RB + D-pad Down) during a stop. One screen shows the person's photo, identity, record, plate and last answers, with every stop action beside them. Questions, tickets and the vehicle search are pages in it. The radio menu still works.
+  - Real ID photos: during the license close-up the UI plugin takes a picture of the person's face and puts it on their ID card and in the computer. Needs the `leonida_ui` plugin; HDR screens are not supported yet.
+  - NPCs speak: drivers, people on foot, crash drivers and the other party in a call say their answers out loud in English, in one of four voices that matches their sex. Lines with names or items in them stay text only. Turn it off in Settings with "Voices of citizens".
+  - Sixteen more ticket reasons: seatbelt, phone, window tint, broken light, hit and run, street racing, wrong way, fuel drive-off, failure to yield, following too close; on foot, jaywalking, littering, disturbing the peace, vandalism, trespass and fleeing an officer. What you notice at the window (no seatbelt, phone in hand…) is told when you ask for papers.
 
 ## FR 1.1.12-fr.3.38
 
