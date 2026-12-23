@@ -50,6 +50,8 @@ jobs:
     name: Plugins and launcher (Windows)
     runs-on: windows-latest
     timeout-minutes: 45
+    permissions:
+      contents: write # only used to update plugins/leonida_fr_swat.asi on main, see below
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,6 +79,21 @@ jobs:
           $bytes = [IO.File]::ReadAllBytes('build/plugins/leonida_fr_swat.asi')
           $text = [Text.Encoding]::GetEncoding(28591).GetString($bytes)
           if ($text.IndexOf([Text.Encoding]::GetEncoding(28591).GetString($want)) -lt 0) { throw 'leonida_fr_swat.asi does not use leonida_responder.json' }
+      # The repository keeps a ready-to-copy leonida_fr_swat.asi. When the committed one still reads an
+      # old save file (as after the rename from Leonida Dispatch), replace it with the one just built.
+      - name: Update the committed SWAT plugin if it reads an old save file
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $latin = [Text.Encoding]::GetEncoding(28591)
+          $want = $latin.GetString([Text.Encoding]::Unicode.GetBytes('\scripts\.data\leonida_responder.json'))
+          if ($latin.GetString([IO.File]::ReadAllBytes('plugins/leonida_fr_swat.asi')).IndexOf($want) -ge 0) { 'Committed plugin is current'; exit 0 }
+          $sha = gh api "repos/$env:GITHUB_REPOSITORY/contents/plugins/leonida_fr_swat.asi?ref=main" -q .sha
+          $body = @{ message = 'Rebuild leonida_fr_swat.asi for the leonida_responder save file (CI)'; branch = 'main'; sha = $sha
+                     content = [Convert]::ToBase64String([IO.File]::ReadAllBytes('build/plugins/leonida_fr_swat.asi')) } | ConvertTo-Json
+          $body | gh api -X PUT "repos/$env:GITHUB_REPOSITORY/contents/plugins/leonida_fr_swat.asi" --input - -q .commit.sha
       - name: Get the newest VISE Runner Bundle (embedded in the launcher)
         shell: pwsh
         env:

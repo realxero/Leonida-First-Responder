@@ -11,7 +11,8 @@ tools/*
 !tools/build-plugins.ps1
 !tools/verifier.ps1
 !tools/noms-inconnus.py
-!tools/adapter-plugin-natif.py
+!tools/patch-save-path.py
+!tools/check.sh
 scripts/leonida_responder/voice/lengths.txt
 scripts/leonida_responder/voice/*/lengths.txt
 
