@@ -1,0 +1,51 @@
+name: Signaler un bug
+description: Décrire un problème reproductible en jeu ou dans le launcher.
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version de Leonida Dispatch
+      placeholder: "v1.1.6-fr.3.28"
+    validations:
+      required: true
+  - type: input
+    id: configuration
+    attributes:
+      label: Runner, build du jeu et version de VISE
+      placeholder: "Runner / build / version VISE"
+    validations:
+      required: true
+  - type: dropdown
+    id: controls
+    attributes:
+      label: Commandes utilisées
+      options:
+        - Manette
+        - Clavier et souris
+        - Les deux
+        - Sans objet (launcher ou installation)
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Problème et étapes pour le reproduire
+      description: Précisez le menu, la mission ou l'action concernée et le mode de service.
+      placeholder: |
+        1. ...
+        2. ...
+        Résultat observé ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Captures ou extrait de vise.log
+      description: Le journal est disponible depuis le launcher. Retirez les informations personnelles.

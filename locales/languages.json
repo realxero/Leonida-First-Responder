@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fr",
+    "name": "Français",
+    "suffix": "fr"
+  },
+  {
+    "id": "en",
+    "name": "English",
+    "suffix": "en"
+  },
+  {
+    "id": "es",
+    "name": "Español",
+    "suffix": "es"
+  },
+  {
+    "id": "zh-CN",
+    "name": "简体中文",
+    "suffix": "zh_cn"
+  }
+]

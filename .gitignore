@@ -1,0 +1,35 @@
+samples/
+.data/
+__pycache__/
+*.wav
+
+# not needed to play the mod (kept locally only)
+ROADMAP.md
+tools/*
+!tools/build-locales.py
+!tools/build-voices.py
+!tools/build-plugins.ps1
+!tools/verifier.ps1
+!tools/noms-inconnus.py
+!tools/adapter-plugin-natif.py
+scripts/leonida_dispatch/voice/lengths.txt
+scripts/leonida_dispatch/voice/*/lengths.txt
+
+# local dev notes (not for players)
+CLAUDE.md
+zwischenstand.md
+
+# built launcher: attached to the GitHub release, not stored in the repo
+LeonidaDispatchLauncher.exe
+*-6Mods.zip
+*-GTA6Mods.zip
+
+# VISE bundle embedded in the launcher (built locally)
+installer/vise-bundle.zip
+
+design/
+CODEMAP.md
+checklisten/
+
+# compiled plugins (tools/build-plugins.ps1)
+build/

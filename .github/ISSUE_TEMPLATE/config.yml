@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions et discussions communautaires
+    url: https://github.com/Fritix8477/leonida-dispatch/discussions
+    about: Posez vos questions et partagez vos expériences de patrouille.
+  - name: Guide d'installation
+    url: https://fritix8477.github.io/leonida-dispatch/#installation
+    about: Consultez les étapes de téléchargement et d'installation du mod.
