@@ -1128,6 +1128,19 @@ class MainForm : Form
             }
             catch (Exception ex)
             {
+                var web = ex as WebException;
+                var http = web != null ? web.Response as HttpWebResponse : null;
+                if (http != null && http.StatusCode == HttpStatusCode.NotFound) // no release published yet
+                {
+                    RunOnUi(() =>
+                    {
+                        UpdateMessage(LauncherLocale.T("Aucune version publiée"), LauncherLocale.T("Aucune version publique n'est encore disponible sur GitHub."), Theme.Sky);
+                        latestVersion.Text = LauncherLocale.T("Aucune"); homeLatest.Text = LauncherLocale.T("Aucune version publiée");
+                        checkingUpdate = false; btnCheck.Enabled = true; btnDownload.Enabled = false;
+                        Say(LauncherLocale.T("Mises à jour : aucune version publiée pour l'instant."));
+                    });
+                    return;
+                }
                 RunOnUi(() =>
                 {
                     UpdateMessage(LauncherLocale.T("Vérification indisponible"), LauncherLocale.T("Connexion impossible ou réponse GitHub invalide. Réessayez plus tard."), Theme.Amber);
@@ -1335,7 +1348,21 @@ class MainForm : Form
     }
 
     void Say(string t) { log.AppendText(t + "\r\n"); activity.Text = t.Trim(); }
-    string Target { get { return folders.Text.Trim().Trim('"'); } }
+    string Target { get { return ResolveFolder(folders.Text.Trim().Trim('"')); } }
+
+    // Some runners (Larp More Better) keep the runner and VISE in a "bin" folder under the one people pick.
+    // VISE's own installer also installs there, so a top folder stands for its bin folder.
+    static string ResolveFolder(string d)
+    {
+        try
+        {
+            if (d.Length == 0 || !Directory.Exists(d) || IsVise(d)) return d;
+            string bin = Path.Combine(d, "bin");
+            if (Directory.Exists(bin) && (IsVise(bin) || IsRunner(bin))) return bin;
+        }
+        catch { }
+        return d;
+    }
 
     // Every install fetches the newest VISE release from GitHub. The bundle inside this exe (resource vise_bundle.zip) is
     // only the fallback without a connection; older than MinVise does not work with our plugin.
@@ -1496,6 +1523,13 @@ class MainForm : Form
                 pr.WaitForExit();
                 string[] lines; lock (output) lines = output.ToString().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
                 foreach (var l in lines.Skip(Math.Max(0, lines.Length - 6))) Say("  " + l.Trim());
+                if (pr.ExitCode == 0 && !File.Exists(Path.Combine(target, "vise_core.dll")) && File.Exists(Path.Combine(target, "bin", "vise_core.dll")))
+                {
+                    Say(LauncherLocale.T("VISE a été installé dans ") + Path.Combine(target, "bin") + ".");
+                    string bin = Path.Combine(target, "bin");
+                    folders.Text = bin; CfgSet("game_folder", bin); // EnsureVise runs on the window's thread
+                    return true;
+                }
                 if (pr.ExitCode != 0 || !File.Exists(Path.Combine(target, "vise_core.dll")))
                 {
                     Say(LauncherLocale.T("Installation de VISE impossible (code ") + pr.ExitCode + LauncherLocale.T("). Installez-le avec Install-VISE.cmd du VISE Runner Bundle."));
@@ -1576,6 +1610,19 @@ class MainForm : Form
         var t = new Thread(() =>
         {
             var found = new List<string>();
+            // runners that live under %LOCALAPPDATA% (Larp More Better and others), too deep and hidden for the walk
+            try
+            {
+                string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                foreach (var d in Directory.GetDirectories(local))
+                {
+                    string n = Path.GetFileName(d).ToLowerInvariant();
+                    if (!(n.Contains("larp") || n.Contains("vodka") || n.Contains("victory") || n.Contains("vise"))) continue;
+                    foreach (var c in new[] { d, Path.Combine(d, "bin") })
+                        if (Directory.Exists(c) && (IsVise(c) || IsRunner(c))) { found.Add(c.TrimEnd('\\')); break; }
+                }
+            }
+            catch { }
             foreach (var drv in DriveInfo.GetDrives())
             {
                 try
@@ -1585,7 +1632,9 @@ class MainForm : Form
                 }
                 catch { }
             }
-            found.RemoveAll(d => File.Exists(Path.Combine(d, "Install-VISE.cmd")) || d.ToLowerInvariant().Contains("backup"));
+            // an unpacked VISE Runner Bundle has Install-VISE.cmd but no runner; Larp More Better's bin folder has both
+            found.RemoveAll(d => (File.Exists(Path.Combine(d, "Install-VISE.cmd")) && !IsRunner(d)) || d.ToLowerInvariant().Contains("backup"));
+            found = found.Select(ResolveFolder).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             found.Sort((a, b) => File.Exists(Path.Combine(b, "vise.log")).CompareTo(File.Exists(Path.Combine(a, "vise.log"))));
             try
             {
@@ -1628,7 +1677,7 @@ class MainForm : Form
             dlg.Description = LauncherLocale.T("Choisissez le dossier contenant votre runner GTA VI ou vise_core.dll.");
             if (dlg.ShowDialog(this) == DialogResult.OK)
             {
-                folders.Text = dlg.SelectedPath;
+                folders.Text = ResolveFolder(dlg.SelectedPath);
                 if (IsRunner(Target) || IsVise(Target)) CfgSet("game_folder", Target);
             }
         }
@@ -1715,6 +1764,7 @@ class MainForm : Form
             bar.Value = 0.02f;
             string target = Path.GetFullPath(Target), scripts = Path.Combine(target, "scripts");
             if (!EnsureVise(target)) { bar.Value = 0; operationFailed = true; Say(LauncherLocale.T("Échec de l'installation : VISE est indisponible.")); return; }
+            target = Path.GetFullPath(Target); scripts = Path.Combine(target, "scripts"); // VISE may have gone into a bin folder
             SetChip(LauncherLocale.T("Installation en cours…"), Theme.Sky);
             bar.Value = 0.1f;
             Directory.CreateDirectory(scripts);
